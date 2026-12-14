@@ -2291,22 +2291,30 @@
     const updateTick = async () => {
       const elapsedSec = Math.floor((Date.now() - startedAt) / 1000);
       const remaining = Math.max(0, 10 - elapsedSec);
-      const displayNum = remaining === 0 ? 10 : remaining;
+      const displayNum = remaining;
 
       if (banner) {
         banner.classList.add('visible');
         banner.classList.toggle('urgent', remaining <= 3 && remaining > 0);
-        banner.textContent = `🚌 ${triggerName} قال "أتوبيس كومبليت"! العد التنازلي: ${displayNum} — اكتب ما تبقى قبل انتهاء الوقت`;
+        banner.textContent = remaining > 0
+          ? `🚌 ${triggerName} قال "أتوبيس كومبليت"! باقي ${displayNum} ثواني — الحق كمّل إجاباتك!`
+          : '🛑 0 — انتهى الوقت! تم إيقاف الكتابة عند كل اللاعبين.';
       }
       if (remaining <= 3 && remaining > 0 && window._lastBeepSecond !== `${startedAt}_${remaining}`) {
         window._lastBeepSecond = `${startedAt}_${remaining}`;
         window.playSoundEffect?.('tick');
       }
-      document.getElementById('status').textContent = `⏱️ العد التنازلي (${displayNum})... بعدها تتوقف الكتابة وتظهر النتائج تلقائياً`;
+      document.getElementById('status').textContent = remaining > 0
+        ? `⏱️ باقي ${displayNum} ثواني... عند الصفر هتتقفل الخانات عند كل اللاعبين وتظهر النتائج.`
+        : '🛑 انتهى الوقت! تم إيقاف الكتابة عند كل اللاعبين.';
 
       if (elapsedSec >= 10 && busRevealTriggeredForStamp !== startedAt) {
         busRevealTriggeredForStamp = startedAt;
-        stopSharedBusCountdown();
+        if (busCountdownInterval) {
+          clearInterval(busCountdownInterval);
+          busCountdownInterval = null;
+        }
+        // قفل الخانات محلياً فور وصول العد التنازلي إلى صفر لدى كل لاعب.
         window.setInputsDisabled(true);
         document.getElementById('finish-round').disabled = true;
         document.getElementById('clear').disabled = true;
@@ -2333,6 +2341,12 @@
             }
           }
         }
+        setTimeout(() => {
+          if (banner) {
+            banner.classList.remove('visible', 'urgent');
+            banner.textContent = '';
+          }
+        }, 900);
       }
     };
 
@@ -2635,7 +2649,36 @@
     isActive: () => window.currentPlayMode === 'lan' && Boolean(activeRoomCode),
     submitAnswers: submitMyOnlineAnswers,
     changeLetter: hostChangeOnlineLetter,
-    nextRound: hostStartNextOnlineRound
+    nextRound: hostStartNextOnlineRound,
+    getRoomCode: () => activeRoomCode,
+    getPlayerName: () => getPlayerName(),
+    sendChat: async (message) => {
+      if (!db || !currentNetworkKey || !activeRoomCode || !myPlayerId) throw new Error('انضم لغرفة أونلاين أولاً');
+      const chatRef = ref(db, `networkRooms/${currentNetworkKey}/${activeRoomCode}/chat`);
+      const key = `m_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+      await set(ref(db, `networkRooms/${currentNetworkKey}/${activeRoomCode}/chat/${key}`), {
+        text: String(message).slice(0, 180), senderId: myPlayerId,
+        senderName: getPlayerName(), ts: Date.now()
+      });
+    },
+    listenChat: (callback) => {
+      if (!db || !currentNetworkKey || !activeRoomCode) return () => {};
+      const chatRef = ref(db, `networkRooms/${currentNetworkKey}/${activeRoomCode}/chat`);
+      const unsubscribe = onValue(chatRef, snap => {
+        const items = Object.entries(snap.val() || {}).map(([id, value]) => ({ id, ...value }))
+          .sort((a, b) => (a.ts || 0) - (b.ts || 0)).slice(-60);
+        callback(items);
+      });
+      return () => unsubscribe();
+    },
+    broadcastEvent: async (event) => {
+      if (!db || !currentNetworkKey || !activeRoomCode) return false;
+      await update(ref(db, `networkRooms/${currentNetworkKey}/${activeRoomCode}`), {
+        eventFeed: `🎡 ${getPlayerName()}: ${String(event).slice(0, 100)}`,
+        randomEvent: { text: String(event).slice(0, 100), ts: Date.now(), by: myPlayerId }
+      });
+      return true;
+    }
   };
 
   window.setPlayerTypingState = async (isTyping) => {
@@ -6354,6 +6397,15 @@ switchPlayMode('lan');
     renderTopCoinsLeaderboard();
   }
 
+  window.spendCoins = function(amount) {
+    const cost = Math.max(0, Number(amount) || 0);
+    if (!cost || coinsBalance < cost) return false;
+    coinsBalance -= cost;
+    updateCoinsUI();
+    return true;
+  };
+  window.getCoinsBalance = () => coinsBalance;
+
   window.addCoinsToWallet = function(amount, reason = '') {
     const addVal = Math.max(0, Number(amount) || 0);
     if (addVal <= 0) return;
@@ -6950,6 +7002,123 @@ switchPlayMode('lan');
   updateHardLetterUI();
   updateCoinsUI();
   renderTopCoinsLeaderboard();
+})();
+</script>
+
+<style>
+  #atobis-hub-launcher{position:fixed;left:14px;bottom:16px;z-index:9998;border:1px solid #ffffff35;border-radius:999px;padding:12px 16px;background:linear-gradient(135deg,#7c5cff,#0984e3);color:white;font-weight:900;box-shadow:0 8px 28px #0008;cursor:pointer}
+  #atobis-hub{position:fixed;inset:0;z-index:9999;background:#050914eF;display:none;align-items:center;justify-content:center;padding:12px}
+  #atobis-hub.open{display:flex}
+  .ah-panel{width:min(920px,100%);max-height:92vh;overflow:auto;background:#111a30;color:#f4f6ff;border:1px solid #ffffff25;border-radius:20px;padding:16px;box-shadow:0 20px 70px #000b}
+  .ah-head{display:flex;justify-content:space-between;align-items:center;gap:10px;position:sticky;top:-16px;background:#111a30;padding:5px 0 12px;z-index:2}
+  .ah-head h2{margin:0;color:#ffeaa7;font-size:20px}.ah-close,.ah-btn{border:0;border-radius:10px;padding:9px 12px;color:#fff;background:#34446b;font-weight:700;cursor:pointer}.ah-btn.primary{background:linear-gradient(135deg,#7c5cff,#0984e3)}.ah-btn:disabled{opacity:.45;cursor:not-allowed}
+  .ah-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+  .ah-card{background:#1b2540;border:1px solid #ffffff18;border-radius:14px;padding:13px;min-width:0}.ah-card h3{margin:0 0 9px;color:#74b9ff;font-size:15px}.ah-muted{color:#aeb8d2;font-size:12px;line-height:1.6}.ah-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.ah-row input,.ah-card input,.ah-card select{min-width:0;flex:1;background:#0d1427;border:1px solid #ffffff2a;border-radius:9px;padding:9px;color:white}.ah-list{display:grid;gap:7px;margin-top:8px}.ah-item{background:#0d1427;border-radius:9px;padding:8px;font-size:13px;display:flex;justify-content:space-between;gap:8px}.ah-progress{height:8px;background:#0b1020;border-radius:99px;overflow:hidden;margin:8px 0}.ah-progress span{display:block;height:100%;background:linear-gradient(90deg,#55efc4,#74b9ff);width:0}.ah-tabs{display:flex;gap:7px;overflow:auto;margin-bottom:12px}.ah-tab{white-space:nowrap;border:1px solid #ffffff22;border-radius:99px;padding:8px 12px;background:#1b2540;color:#dce4ff;cursor:pointer}.ah-tab.active{background:#6554d9;border-color:#a99cff}.ah-chat-log{height:180px;overflow:auto;background:#0b1020;border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:6px}.ah-chat-msg{font-size:12px;overflow-wrap:anywhere}.ah-chat-msg b{color:#ffeaa7}.ah-chip{display:inline-block;padding:4px 8px;border-radius:99px;background:#34446b;font-size:11px;margin:2px}.ah-hidden{display:none!important}
+  @media(max-width:520px){.ah-panel{padding:12px}.ah-head h2{font-size:17px}#atobis-hub-launcher{left:8px;bottom:9px;padding:10px 12px}}
+</style>
+<button id="atobis-hub-launcher" type="button">🚀 مركز اللاعب</button>
+<div id="atobis-hub" role="dialog" aria-modal="true" aria-label="مركز اللاعب">
+  <div class="ah-panel">
+    <div class="ah-head"><h2>🚀 مركز اللاعب — أتوبيس كومبليت</h2><button class="ah-close" id="ah-close" type="button">✕</button></div>
+    <div class="ah-tabs">
+      <button class="ah-tab active" data-ah-tab="progress">🏆 التقدم</button>
+      <button class="ah-tab" data-ah-tab="social">👥 اجتماعي</button>
+      <button class="ah-tab" data-ah-tab="events">🎡 الأحداث</button>
+      <button class="ah-tab" data-ah-tab="custom">🎨 التخصيص</button>
+      <button class="ah-tab" data-ah-tab="helper">💡 المساعد</button>
+    </div>
+    <section id="ah-progress" class="ah-grid">
+      <div class="ah-card"><h3>⭐ مستواك وخبرتك</h3><div id="ah-level" style="font-size:25px;font-weight:900;color:#ffeaa7">المستوى 1</div><div id="ah-xp" class="ah-muted">0 XP</div><div class="ah-progress"><span id="ah-xp-bar"></span></div><div id="ah-next-xp" class="ah-muted"></div></div>
+      <div class="ah-card"><h3>📊 إحصائياتك</h3><div id="ah-stats" class="ah-list"></div></div>
+      <div class="ah-card"><h3>🎯 تحدي اليوم</h3><div id="ah-daily" class="ah-muted"></div><div class="ah-progress"><span id="ah-daily-bar"></span></div><div class="ah-muted" id="ah-daily-reward"></div></div>
+      <div class="ah-card"><h3>🏅 الإنجازات</h3><div id="ah-achievements" class="ah-list"></div></div>
+      <div class="ah-card"><h3>🛍️ متجر الألقاب والشارات</h3><div class="ah-muted">اشترِ لقباً يظهر في ملفك باستخدام العملات الموجودة في محفظتك.</div><div id="ah-title-shop" class="ah-list"></div><div id="ah-equipped-title" class="ah-muted"></div></div>
+    </section>
+    <section id="ah-social" class="ah-grid ah-hidden">
+      <div class="ah-card"><h3>💬 شات الغرفة</h3><div class="ah-muted" id="ah-chat-state">اتصل بغرفة أونلاين لبدء المحادثة.</div><div class="ah-chat-log" id="ah-chat-log" aria-live="polite"></div><div class="ah-row" style="margin-top:8px"><input id="ah-chat-input" maxlength="180" placeholder="اكتب رسالة قصيرة..."><button class="ah-btn primary" id="ah-chat-send">إرسال</button></div></div>
+      <div class="ah-card"><h3>🤝 الأصدقاء والدعوات</h3><div class="ah-row"><input id="ah-friend-name" maxlength="24" placeholder="اسم الصديق"><button class="ah-btn" id="ah-add-friend">إضافة</button></div><div id="ah-friends" class="ah-list"></div><div class="ah-row" style="margin-top:9px"><button class="ah-btn primary" id="ah-invite">📋 نسخ دعوة الغرفة</button></div><div class="ah-muted" id="ah-invite-note">الدعوة تستخدم كود الغرفة الحالي.</div></div>
+      <div class="ah-card"><h3>🏆 بطولة بين الغرف</h3><div class="ah-muted">جهّز جدول بطولة ودعُ أصحابك باستخدام كود الغرفة. إنشاء بطولة مشتركة تلقائياً بين غرف مستقلة يحتاج خادماً/تنسيقاً مركزياً إضافياً.</div><div class="ah-row" style="margin-top:8px"><input id="ah-tournament-names" placeholder="أسماء اللاعبين، افصل بينهم بفاصلة"><button class="ah-btn primary" id="ah-create-tournament">إنشاء الجدول</button></div><div id="ah-bracket" class="ah-list"></div></div>
+    </section>
+    <section id="ah-events" class="ah-grid ah-hidden">
+      <div class="ah-card"><h3>🎡 عجلة الأحداث العشوائية</h3><div class="ah-muted">اسحب حدثاً للجولة الحالية. في الغرفة الأونلاين سيظهر الحدث لباقي اللاعبين أيضاً.</div><div id="ah-event-result" style="font-size:18px;font-weight:900;color:#ffeaa7;margin:14px 0">العجلة جاهزة!</div><button class="ah-btn primary" id="ah-spin">🎡 لف العجلة</button></div>
+      <div class="ah-card"><h3>📜 سجل التحديات</h3><div class="ah-muted">الأحداث تغيّر قواعد الجولة بشكل معلن؛ تأكدوا أن الجميع موافق قبل بدء التحدي.</div><div id="ah-event-log" class="ah-list"></div></div>
+    </section>
+    <section id="ah-custom" class="ah-grid ah-hidden">
+      <div class="ah-card"><h3>🎨 ثيمات اللعبة</h3><div class="ah-muted">اختار لوناً للواجهة. الاختيار يُحفظ على جهازك.</div><div class="ah-list"><button class="ah-btn" data-ah-theme="violet">💜 بنفسجي</button><button class="ah-btn" data-ah-theme="emerald">💚 زمردي</button><button class="ah-btn" data-ah-theme="ocean">💙 محيطي</button><button class="ah-btn" data-ah-theme="sunset">🧡 غروب</button></div></div>
+      <div class="ah-card"><h3>🏷️ لقبك المجهز</h3><div id="ah-profile-title" style="font-size:20px;color:#ffeaa7;font-weight:900">لا يوجد لقب</div><div class="ah-muted">الألقاب المشتراة تظهر هنا وفي لوحة ملفك.</div></div>
+    </section>
+    <section id="ah-helper" class="ah-grid ah-hidden">
+      <div class="ah-card"><h3>💡 مساعد الكلمات الذكي</h3><div class="ah-muted">يقترح كلمات من قاموس اللعبة حسب الحرف والفئة. اعتبرها تلميحات، واكتب إجابتك بنفسك.</div><div class="ah-row" style="margin-top:8px"><select id="ah-helper-category"></select><button class="ah-btn primary" id="ah-suggest">اقترح كلمة</button></div><div id="ah-suggestion" style="font-size:21px;color:#55efc4;font-weight:900;margin-top:14px">اختار فئة واضغط اقتراح.</div><div id="ah-suggestion-note" class="ah-muted"></div></div>
+      <div class="ah-card"><h3>🔤 الحرف الحالي</h3><div id="ah-current-letter" style="font-size:42px;color:#ffeaa7;font-weight:900;text-align:center">—</div><div class="ah-muted">المساعد يقرأ الحرف الحالي مباشرة من لوحة اللعب.</div></div>
+    </section>
+  </div>
+</div>
+<script>
+(function initAtobisPlayerHub(){
+  const $ = id => document.getElementById(id);
+  const hub = $('atobis-hub');
+  if (!hub) return;
+  const STORE_KEY = 'atobis_player_meta_v1';
+  const defaultState = {xp:0,rounds:0,wins:0,bestScore:0,streak:0,lastDay:'',dailyCount:0,achievements:[],ownedTitles:[],equippedTitle:'',friends:[],eventLog:[],theme:'violet'};
+  let state;
+  try { state = {...defaultState, ...JSON.parse(localStorage.getItem(STORE_KEY) || '{}')}; } catch(e) { state = {...defaultState}; }
+  const save = () => localStorage.setItem(STORE_KEY, JSON.stringify(state));
+  const localDay = () => { const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
+  if (state.lastDay !== localDay()) { state.lastDay=localDay(); state.dailyCount=0; save(); }
+  const levelFor = xp => Math.floor(Math.sqrt(Math.max(0,xp)/100))+1;
+  const levelStart = level => (level-1)*(level-1)*100;
+  const levelEnd = level => level*level*100;
+  const achievements = [
+    {id:'first',name:'أول جولة',desc:'أكمل أول جولة',test:s=>s.rounds>=1},
+    {id:'five',name:'لاعب مثابر',desc:'أكمل 5 جولات',test:s=>s.rounds>=5},
+    {id:'ten',name:'أسطورة الحروف',desc:'أكمل 10 جولات',test:s=>s.rounds>=10},
+    {id:'win',name:'أول انتصار',desc:'حقق أول فوز',test:s=>s.wins>=1},
+    {id:'streak3',name:'سلسلة انتصارات',desc:'3 انتصارات متتالية',test:s=>s.streak>=3},
+    {id:'score100',name:'جامع النقاط',desc:'حقق 100 نقطة في جولة',test:s=>s.bestScore>=100}
+  ];
+  const titleCatalog = [
+    {id:'fast',name:'⚡ سريع البديهة',cost:120},{id:'captain',name:'👑 كابتن الحروف',cost:250},
+    {id:'legend',name:'🔥 أسطورة اللعبة',cost:500},{id:'genius',name:'🧠 عبقري الكلمات',cost:350}
+  ];
+  const dailyTarget = 3;
+  function awardXP(amount,reason){state.xp+=amount;save();render();$('ah-xp').textContent += ` — +${amount} XP (${reason})`;}
+  function unlockAchievements(){let changed=false;achievements.forEach(a=>{if(!state.achievements.includes(a.id)&&a.test(state)){state.achievements.push(a.id);changed=true;}});if(changed){save();setTimeout(()=>alert('🏅 إنجاز جديد! '+achievements.filter(a=>state.achievements.includes(a.id)).map(a=>a.name).join('، ')),50);}}
+  function render(){
+    const level=levelFor(state.xp), start=levelStart(level), end=levelEnd(level), into=state.xp-start, need=end-start;
+    $('ah-level').textContent=`المستوى ${level}`;$('ah-xp').textContent=`${state.xp} XP`;$('ah-xp-bar').style.width=`${Math.min(100,into/need*100)}%`;$('ah-next-xp').textContent=`${into} / ${need} XP للمستوى التالي`;
+    $('ah-stats').innerHTML=[['الجولات المكتملة',state.rounds],['مرات الفوز',state.wins],['أفضل نتيجة',state.bestScore],['الانتصارات المتتالية',state.streak]].map(([k,v])=>`<div class="ah-item"><span>${k}</span><b>${v}</b></div>`).join('');
+    $('ah-daily').textContent=`أكمل ${dailyTarget} جولات اليوم (${state.dailyCount}/${dailyTarget})`;$('ah-daily-bar').style.width=`${Math.min(100,state.dailyCount/dailyTarget*100)}%`;$('ah-daily-reward').textContent=state.dailyCount>=dailyTarget?'✅ اكتمل التحدي! حصلت على مكافأة 50 عملة.':'المكافأة: 50 عملة';
+    $('ah-achievements').innerHTML=achievements.map(a=>`<div class="ah-item"><span>${state.achievements.includes(a.id)?'🏅':'🔒'} ${a.name}<br><small>${a.desc}</small></span><b>${state.achievements.includes(a.id)?'مفتوح':'مغلق'}</b></div>`).join('');
+    $('ah-title-shop').innerHTML=titleCatalog.map(t=>{const owned=state.ownedTitles.includes(t.id);return `<div class="ah-item"><span>${t.name}<br><small>${owned?'تم شراؤه':`🪙 ${t.cost}`}</small></span><button class="ah-btn" data-title-buy="${t.id}" ${owned?'disabled':''}>${owned?'مملوك':'شراء'}</button></div>`}).join('');
+    $('ah-equipped-title').textContent='اللقب المجهز: '+(titleCatalog.find(t=>t.id===state.equippedTitle)?.name||'لا يوجد');$('ah-profile-title').textContent=titleCatalog.find(t=>t.id===state.equippedTitle)?.name||'لا يوجد لقب';
+    $('ah-friends').innerHTML=state.friends.length?state.friends.map((n,i)=>`<div class="ah-item"><span>👤 ${escapeHtml(n)}</span><button class="ah-btn" data-friend-remove="${i}">حذف</button></div>`).join(''):'<div class="ah-muted">لم تضف أصدقاء بعد.</div>';
+    $('ah-event-log').innerHTML=state.eventLog.slice(-5).reverse().map(x=>`<div class="ah-item">${escapeHtml(x)}</div>`).join('')||'<div class="ah-muted">لا توجد أحداث بعد.</div>';
+    $('ah-current-letter').textContent=$('letter')?.textContent?.trim()||'—';
+    document.querySelectorAll('[data-ah-theme]').forEach(b=>b.style.outline=b.dataset.ahTheme===state.theme?'2px solid #55efc4':'none');
+  }
+  function escapeHtml(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+  function applyTheme(theme){const palettes={violet:['#26345b','#101525','#8b7cff'],emerald:['#1b4332','#081c15','#55efc4'],ocean:['#1f3a4d','#0b151d','#74b9ff'],sunset:['#5c2b14','#1c0b05','#ff9f43']};const c=palettes[theme]||palettes.violet;document.documentElement.style.setProperty('--bg-primary',c[0]);document.documentElement.style.setProperty('--bg-secondary',c[1]);document.documentElement.style.setProperty('--accent-glow',c[2]);state.theme=theme;save();render();}
+  $('atobis-hub-launcher').onclick=()=>{hub.classList.add('open');render();};$('ah-close').onclick=()=>hub.classList.remove('open');hub.addEventListener('click',e=>{if(e.target===hub)hub.classList.remove('open');});
+  document.querySelectorAll('[data-ah-tab]').forEach(btn=>btn.onclick=()=>{document.querySelectorAll('[data-ah-tab]').forEach(x=>x.classList.toggle('active',x===btn));['progress','social','events','custom','helper'].forEach(k=>$('ah-'+k).classList.toggle('ah-hidden',k!==btn.dataset.ahTab));});
+  $('ah-title-shop').addEventListener('click',e=>{const btn=e.target.closest('[data-title-buy]');if(!btn)return;const t=titleCatalog.find(x=>x.id===btn.dataset.titleBuy);if(!t||state.ownedTitles.includes(t.id))return;if(!window.spendCoins?.(t.cost)){alert('رصيد العملات غير كافٍ. اكسب عملات من اللعب أولاً.');return;}state.ownedTitles.push(t.id);state.equippedTitle=t.id;save();render();});
+  $('ah-friends').addEventListener('click',e=>{const b=e.target.closest('[data-friend-remove]');if(!b)return;state.friends.splice(Number(b.dataset.friendRemove),1);save();render();});
+  $('ah-add-friend').onclick=()=>{const input=$('ah-friend-name'),name=input.value.trim();if(!name)return;if(state.friends.some(n=>n.toLowerCase()===name.toLowerCase()))return alert('الاسم موجود بالفعل.');state.friends.push(name);input.value='';save();render();};
+  $('ah-invite').onclick=async()=>{const code=window.onlineManager?.getRoomCode?.();if(!code)return alert('أنشئ غرفة أو انضم لغرفة أولاً.');const text=`تعالى العب أتوبيس كومبليت! كود الغرفة: ${code}`;try{await navigator.clipboard.writeText(text);$('ah-invite-note').textContent='✅ تم نسخ كود الدعوة: '+code;}catch(e){$('ah-invite-note').textContent=text;}};
+  $('ah-create-tournament').onclick=()=>{const names=$('ah-tournament-names').value.split(/[،,]/).map(x=>x.trim()).filter(Boolean);if(names.length<2)return alert('اكتب اسمَي لاعبين على الأقل.');const shuffled=[...names].sort(()=>Math.random()-.5);let rounds=[],current=shuffled;while(current.length>1){const pairs=[];for(let i=0;i<current.length;i+=2)pairs.push(i+1<current.length?`${current[i]} × ${current[i+1]}`:`${current[i]} (تأهل تلقائي)`);rounds.push(pairs);current=Array.from({length:Math.ceil(current.length/2)},(_,i)=>`الفائز ${i+1}`);} $('ah-bracket').innerHTML=rounds.map((r,i)=>`<div class="ah-item"><b>الجولة ${i+1}</b><span>${r.map(escapeHtml).join(' | ')}</span></div>`).join('');};
+  const events=['⚡ تحدي السرعة: حاول تخلص قبل منافسيك!','🧠 تحدي الكلمات النادرة: اختار إجابات غير متكررة.','🎯 تحدي الدقة: ركّز على صحة كل إجابة.','🌟 جولة الإبداع: استخدم كلمات متنوعة.','🤝 تحدي التعاون: اتفقوا على قاعدة إضافية قبل اللعب.'];
+  $('ah-spin').onclick=async()=>{const ev=events[Math.floor(Math.random()*events.length)];$('ah-event-result').textContent=ev;state.eventLog.push(ev);state.eventLog=state.eventLog.slice(-20);save();render();if(window.onlineManager?.isActive()){try{await window.onlineManager.broadcastEvent(ev);}catch(e){$('ah-event-result').textContent+=' (تعذر نشره للغرفة)';}}};
+  const categorySelect=$('ah-helper-category');(window.atobisIds||[]).forEach((id,i)=>{const o=document.createElement('option');o.value=id;o.textContent=window.atobisCatLabels?.[id]||id;categorySelect.appendChild(o);});
+  $('ah-suggest').onclick=()=>{const letter=$('letter')?.textContent?.trim()||'';const idx=(window.atobisIds||[]).indexOf(categorySelect.value);const row=window.atobisWords?.[letter]||[];const pool=row[idx]||[];const suggestion=pool[Math.floor(Math.random()*pool.length)];$('ah-current-letter').textContent=letter||'—';$('ah-suggestion').textContent=suggestion||'لا توجد اقتراحات لهذا الحرف والفئة.';$('ah-suggestion-note').textContent=suggestion?`تلميح من قاموس اللعبة لفئة ${window.atobisCatLabels?.[categorySelect.value]||categorySelect.value}. راجع صحة الكلمة قبل استخدامها.`:'';};
+  document.querySelectorAll('[data-ah-theme]').forEach(b=>b.onclick=()=>applyTheme(b.dataset.ahTheme));
+  let chatUnsubscribe=null,lastChatRoom='';
+  function renderChat(items){const log=$('ah-chat-log');log.innerHTML='';items.forEach(m=>{const div=document.createElement('div');div.className='ah-chat-msg';const name=document.createElement('b');name.textContent=(m.senderName||'لاعب')+': ';const msg=document.createElement('span');msg.textContent=m.text||'';div.append(name,msg);log.appendChild(div);});log.scrollTop=log.scrollHeight;}
+  function refreshChat(){const active=Boolean(window.onlineManager?.isActive());const code=window.onlineManager?.getRoomCode?.()||'';$('ah-chat-state').textContent=active?`متصل بغرفة ${code}`:'اتصل بغرفة أونلاين لبدء المحادثة.';if(active&&code!==lastChatRoom&&window.onlineManager?.listenChat){chatUnsubscribe?.();lastChatRoom=code;chatUnsubscribe=window.onlineManager.listenChat(renderChat);}else if(!active&&lastChatRoom){chatUnsubscribe?.();chatUnsubscribe=null;lastChatRoom='';renderChat([]);}}
+  $('ah-chat-send').onclick=async()=>{const input=$('ah-chat-input'),msg=input.value.trim();if(!msg)return;try{await window.onlineManager.sendChat(msg);input.value='';}catch(e){alert(e.message||'تعذر إرسال الرسالة.');}};$('ah-chat-input').addEventListener('keydown',e=>{if(e.key==='Enter')$('ah-chat-send').click();});
+  setInterval(refreshChat,1200);
+  // مكافأة عند ظهور لوحة نتائج جديدة. تُسجّل مرة واحدة لكل انتقال للنتائج.
+  const scoreboard=$('scoreboard');let wasVisible=scoreboard?.classList.contains('visible')||false;
+  if(scoreboard){new MutationObserver(()=>{const visible=scoreboard.classList.contains('visible');if(visible&&!wasVisible){const scoreEls=[...document.querySelectorAll('[id^="earned-"]')];const score=scoreEls.reduce((sum,el)=>{const m=el.textContent.match(/(\d+) نقطة/);return sum+(m?Number(m[1]):0);},0);state.rounds++;state.bestScore=Math.max(state.bestScore,score);const bannerText=$('winner-banner')?.textContent||'';const myName=window.onlineManager?.getPlayerName?.()||$('player-name-input')?.value?.trim()||'أنت';const isWinner=bannerText.includes(`: ${myName} (`)||bannerText.includes('الفائز في الجولة: أنت')||bannerText.includes('بطل الـ 10 جولات: أنت');if(isWinner){state.wins++;state.streak++;}else if(bannerText.includes('الفائز')||bannerText.includes('تعادل')){state.streak=0;}const today=localDay();if(state.lastDay!==today){state.lastDay=today;state.dailyCount=0;}state.dailyCount++;state.xp+=25;if(state.dailyCount===dailyTarget){state.xp+=50;window.addCoinsToWallet?.(50,'تحدي اليوم');}unlockAchievements();save();render();}wasVisible=visible;}).observe(scoreboard,{attributes:true,attributeFilter:['class']});}
+  applyTheme(state.theme||'violet');unlockAchievements();render();refreshChat();
 })();
 </script>
 
