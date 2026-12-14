@@ -635,7 +635,39 @@
     }
   }
 
+  @keyframes bgPulseGlow {
+    0%, 100% { opacity: 0.45; transform: scale(1); }
+    50% { opacity: 0.85; transform: scale(1.04); }
+  }
+
+  @keyframes bgFloatSymbol {
+    0% {
+      transform: translate3d(0, 105vh, 0) rotate(0deg) scale(0.8);
+      opacity: 0;
+    }
+    15% {
+      opacity: var(--bg-sym-op, 0.35);
+    }
+    85% {
+      opacity: var(--bg-sym-op, 0.35);
+    }
+    100% {
+      transform: translate3d(var(--bg-sym-dx, 24px), -12vh, 0) rotate(var(--bg-sym-rot, 120deg)) scale(1.05);
+      opacity: 0;
+    }
+  }
+
+  @keyframes bgLightningBolt {
+    0%, 88%, 100% { opacity: 0; }
+    90% { opacity: 0.38; }
+    92% { opacity: 0.05; }
+    94% { opacity: 0.52; }
+    96% { opacity: 0.08; }
+  }
+
   body {
+    position: relative;
+    overflow-x: hidden;
     background-color: var(--bg-secondary);
     background-image:
       radial-gradient(circle at 50% 10%, var(--bg-primary) 0%, transparent 65%),
@@ -646,7 +678,101 @@
     transition: background-color .45s ease, background-image .45s ease;
   }
 
-  /* تأثير الرماد المتصاعد عند مسح الإجابات */
+  body > main {
+    position: relative;
+    z-index: 2;
+  }
+
+  .bg-theme-layer {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    overflow: hidden;
+    display: none;
+  }
+
+  body[data-bg-theme="hearts"] .bg-theme-layer,
+  body[data-bg-theme="fire"] .bg-theme-layer,
+  body[data-bg-theme="lightning"] .bg-theme-layer,
+  body[data-bg-theme="ash"] .bg-theme-layer {
+    display: block;
+  }
+
+  body[data-bg-theme="hearts"] {
+    background-color: #260b18;
+    background-image:
+      radial-gradient(circle at 50% 15%, #7a1c4b 0%, transparent 65%),
+      radial-gradient(circle at 15% 75%, #ff4d8d33 0%, transparent 55%),
+      radial-gradient(circle at 85% 35%, #ff85b333 0%, transparent 60%);
+  }
+
+  body[data-bg-theme="fire"] {
+    background-color: #1e0904;
+    background-image:
+      radial-gradient(circle at 50% 85%, #b82900 0%, transparent 65%),
+      radial-gradient(circle at 20% 45%, #ff6b0033 0%, transparent 55%),
+      radial-gradient(circle at 80% 30%, #ffb7032b 0%, transparent 60%);
+  }
+
+  body[data-bg-theme="lightning"] {
+    background-color: #091124;
+    background-image:
+      radial-gradient(circle at 50% 10%, #1d3b78 0%, transparent 65%),
+      radial-gradient(circle at 25% 50%, #4db8ff29 0%, transparent 55%),
+      radial-gradient(circle at 80% 65%, #ffeaa71f 0%, transparent 60%);
+  }
+
+  body[data-bg-theme="lightning"] .bg-lightning-flash {
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(circle at 50% 15%, rgba(160, 220, 255, 0.35), rgba(77, 184, 255, 0.08) 55%, transparent 80%);
+    animation: bgLightningBolt 6.5s infinite;
+    pointer-events: none;
+  }
+
+  body[data-bg-theme="ash"] {
+    background-color: #11141d;
+    background-image:
+      radial-gradient(circle at 50% 15%, #374158 0%, transparent 65%),
+      radial-gradient(circle at 20% 70%, #94a3b81f 0%, transparent 55%),
+      radial-gradient(circle at 80% 30%, #cbd5e11c 0%, transparent 60%);
+  }
+
+  .bg-floating-item {
+    position: fixed;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+    user-select: none;
+    will-change: transform, opacity;
+    animation: bgFloatSymbol var(--bg-sym-dur, 9s) linear var(--bg-sym-delay, 0s) infinite;
+  }
+
+  .bg-theme-select-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #1b2540;
+    border: 1px solid #526080;
+    padding: 5px 10px;
+    border-radius: 11px;
+    font-size: 13px;
+    color: #ffeaa7;
+  }
+
+  .bg-theme-select-wrap select {
+    width: auto;
+    padding: 4px 8px;
+    font-size: 13px;
+    border-radius: 8px;
+    background: #111a30;
+    border: 1px solid #6c7ea8;
+    color: #fff;
+    cursor: pointer;
+  }
+
+  /* تأثيرات أنيمشن مسح الإجابات: رماد، برق، قلوب، نار */
   @keyframes ashFloatUp {
     0% {
       opacity: 1;
@@ -672,6 +798,58 @@
     }
   }
 
+  @keyframes clearLightningFlash {
+    0% {
+      opacity: 0;
+      transform: translate3d(0, 0, 0) scale(0.85) skewX(-8deg);
+    }
+    20% {
+      opacity: 1;
+      transform: translate3d(0, -4px, 0) scale(1.08) skewX(6deg);
+    }
+    55% {
+      opacity: 0.9;
+      transform: translate3d(var(--ash-dx, 10px), -14px, 0) scale(1.02) skewX(-4deg);
+    }
+    100% {
+      opacity: 0;
+      transform: translate3d(var(--ash-dx, 0px), -28px, 0) scale(0.92) skewX(0deg);
+    }
+  }
+
+  @keyframes clearHeartRise {
+    0% {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(0.75) rotate(0deg);
+    }
+    40% {
+      opacity: 1;
+      transform: translate3d(calc(var(--ash-dx, 0px) * 0.5), calc(var(--ash-dy, -75px) * 0.45), 0) scale(1.22) rotate(var(--ash-rot, 15deg));
+    }
+    100% {
+      opacity: 0;
+      transform: translate3d(var(--ash-dx, 0px), var(--ash-dy, -85px), 0) scale(0.5) rotate(calc(var(--ash-rot, 20deg) * -1));
+    }
+  }
+
+  @keyframes clearFireSurge {
+    0% {
+      opacity: 1;
+      transform: translate3d(0, 4px, 0) scale(0.85) rotate(0deg);
+      filter: brightness(1.3);
+    }
+    45% {
+      opacity: 0.95;
+      transform: translate3d(var(--ash-dx, 0px), calc(var(--ash-dy, -75px) * 0.55), 0) scale(1.25) rotate(var(--ash-rot, 25deg));
+      filter: brightness(1.5);
+    }
+    100% {
+      opacity: 0;
+      transform: translate3d(calc(var(--ash-dx, 0px) * 1.2), var(--ash-dy, -85px), 0) scale(0.25) rotate(calc(var(--ash-rot, 45deg) * 1.5));
+      filter: brightness(0.9);
+    }
+  }
+
   .ash-particle {
     position: fixed !important;
     pointer-events: none !important;
@@ -685,6 +863,36 @@
     animation-fill-mode: forwards !important;
   }
 
+  .clear-effect-item {
+    position: fixed !important;
+    pointer-events: none !important;
+    z-index: 2147483647 !important;
+    user-select: none;
+    will-change: transform, opacity;
+    animation-fill-mode: forwards !important;
+  }
+
+  .clear-effect-item.mode-lightning {
+    color: #fff275;
+    text-shadow: 0 0 10px #4db8ff, 0 0 22px #ffeaa7, 0 0 32px #74b9ff;
+    animation-name: clearLightningFlash !important;
+    animation-timing-function: cubic-bezier(0.15, 0.9, 0.3, 1) !important;
+  }
+
+  .clear-effect-item.mode-hearts {
+    color: #ff6b8b;
+    text-shadow: 0 0 10px rgba(255, 107, 139, 0.85), 0 0 18px rgba(255, 159, 178, 0.6);
+    animation-name: clearHeartRise !important;
+    animation-timing-function: ease-out !important;
+  }
+
+  .clear-effect-item.mode-fire {
+    color: #ff9f1c;
+    text-shadow: 0 0 10px #ff5400, 0 0 20px #ffbd00, 0 0 28px #ff0054;
+    animation-name: clearFireSurge !important;
+    animation-timing-function: cubic-bezier(0.2, 0.85, 0.35, 1) !important;
+  }
+
   .ash-ghost-text {
     position: fixed !important;
     pointer-events: none !important;
@@ -696,6 +904,29 @@
     white-space: nowrap;
     will-change: transform, opacity;
     animation: textDissolve 0.75s ease-out forwards !important;
+  }
+
+  .clear-anim-select-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #1b2540;
+    border: 1px solid #526080;
+    padding: 5px 10px;
+    border-radius: 11px;
+    font-size: 13px;
+    color: #ffeaa7;
+  }
+
+  .clear-anim-select-wrap select {
+    width: auto;
+    padding: 4px 8px;
+    font-size: 13px;
+    border-radius: 8px;
+    background: #111a30;
+    border: 1px solid #6c7ea8;
+    color: #fff;
+    cursor: pointer;
   }
 
   @keyframes floatPulse {
@@ -852,6 +1083,7 @@
   }
 </style>
 <body>
+<div class="bg-theme-layer" id="bg-theme-layer" aria-hidden="true"></div>
 <main>
   <header class="top">
     <div>🎯 لعبة الحروف</div>
@@ -862,6 +1094,16 @@
   <section class="panel">
     <!-- شريط اختيار لون الخلفية + الصوت + التلميح -->
     <div class="toolbar-extras">
+      <label class="bg-theme-select-wrap" for="bg-theme-select" title="اختيار خلفية متحركة">
+        <span>🌌 الخلفية المتحركة:</span>
+        <select id="bg-theme-select">
+          <option value="default" selected>✨ افتراضي</option>
+          <option value="hearts">💖 قلوب</option>
+          <option value="fire">🔥 نار</option>
+          <option value="lightning">⚡ برق</option>
+          <option value="ash">🌫️ رماد</option>
+        </select>
+      </label>
       <div class="bg-picker-group" title="اختيار لون الخلفية">
         <span style="font-size:13px;color:#ffeaa7;font-weight:bold;">🎨 الخلفية:</span>
         <button type="button" class="bg-swatch active" data-bg="#26345b,#101525" style="background:linear-gradient(135deg,#26345b,#101525);" title="أزرق ليلي"></button>
@@ -876,6 +1118,15 @@
       </div>
       <button type="button" class="mini-pill-btn" id="toggle-sound-btn">🔊 الصوت: شغال</button>
       <button type="button" class="mini-pill-btn" id="hint-word-btn">💡 تلميح كلمة</button>
+      <label class="clear-anim-select-wrap" for="clear-anim-select" title="اختيار أنيمشن مسح الكلام">
+        <span>✨ أنيمشن المسح:</span>
+        <select id="clear-anim-select">
+          <option value="ash" selected>🌫️ رماد</option>
+          <option value="lightning">⚡ برق</option>
+          <option value="hearts">💖 قلوب</option>
+          <option value="fire">🔥 نار</option>
+        </select>
+      </label>
     </div>
 
     <!-- التبديل بين وضع اللعب أونلاين على نفس الشبكة ووضع اللعب الفردي/البوتات -->
@@ -4458,7 +4709,30 @@ randomBtn.onclick = () => {
   }, 80);
 };
 
-function spawnAshDissolveOnInput(inputEl) {
+const clearAnimSelect = document.getElementById('clear-anim-select');
+const savedClearAnim = localStorage.getItem('atobis_clear_anim');
+if (savedClearAnim && clearAnimSelect && Array.from(clearAnimSelect.options).some(o => o.value === savedClearAnim)) {
+  clearAnimSelect.value = savedClearAnim;
+}
+if (clearAnimSelect) {
+  clearAnimSelect.onchange = () => {
+    localStorage.setItem('atobis_clear_anim', clearAnimSelect.value);
+    const clearSoundMap = {
+    ash: 'clear_ash',
+    lightning: 'clear_lightning',
+    hearts: 'clear_hearts',
+    fire: 'clear_fire'
+  };
+  window.playSoundEffect?.(clearSoundMap[chosenMode] || 'clear_ash');
+  };
+}
+
+function getSelectedClearAnimation() {
+  return clearAnimSelect ? clearAnimSelect.value : 'ash';
+}
+
+function spawnClearAnimationOnInput(inputEl) {
+  const mode = getSelectedClearAnimation();
   const text = (inputEl.value || '').trim();
   const rect = inputEl.getBoundingClientRect();
   if (!rect || (rect.width === 0 && rect.height === 0)) return;
@@ -4473,51 +4747,123 @@ function spawnAshDissolveOnInput(inputEl) {
     ghost.style.fontSize = '16px';
     ghost.style.left = `${centerLeft}px`;
     ghost.style.top = `${centerTop}px`;
+    if (mode === 'lightning') {
+      ghost.style.textShadow = '0 0 12px #4db8ff, 0 0 20px #ffeaa7';
+    } else if (mode === 'hearts') {
+      ghost.style.color = '#ffd6e0';
+      ghost.style.textShadow = '0 0 12px rgba(255, 107, 139, 0.9)';
+    } else if (mode === 'fire') {
+      ghost.style.color = '#ffe5b4';
+      ghost.style.textShadow = '0 0 12px #ff5400, 0 0 22px #ffbd00';
+    }
     document.body.appendChild(ghost);
     setTimeout(() => ghost.remove(), 800);
   }
 
-  const particleCount = text ? 22 : 10;
   const w = Math.max(24, rect.width || 120);
   const h = Math.max(20, rect.height || 36);
 
-  for (let i = 0; i < particleCount; i++) {
-    const p = document.createElement('span');
-    p.className = 'ash-particle';
-    const size = Math.round(5 + Math.random() * 7);
+  if (mode === 'ash') {
+    const particleCount = text ? 22 : 10;
+    for (let i = 0; i < particleCount; i++) {
+      const p = document.createElement('span');
+      p.className = 'ash-particle';
+      const size = Math.round(5 + Math.random() * 7);
+      const startX = rect.left + 8 + Math.random() * Math.max(8, w - 16);
+      const startY = rect.top + 4 + Math.random() * Math.max(6, h - 8);
+      const dx = ((Math.random() - 0.5) * 64).toFixed(1) + 'px';
+      const dy = (-(45 + Math.random() * 68)).toFixed(1) + 'px';
+      const rot = ((Math.random() - 0.5) * 280).toFixed(0) + 'deg';
+      const dur = (0.7 + Math.random() * 0.55).toFixed(2) + 's';
+
+      p.style.width = `${size}px`;
+      p.style.height = `${size}px`;
+      p.style.left = `${startX}px`;
+      p.style.top = `${startY}px`;
+      p.style.setProperty('--ash-dx', dx);
+      p.style.setProperty('--ash-dy', dy);
+      p.style.setProperty('--ash-rot', rot);
+      p.style.animationDuration = dur;
+
+      document.body.appendChild(p);
+      setTimeout(() => p.remove(), 1400);
+    }
+    return;
+  }
+
+  const modeConfig = {
+    lightning: {
+      glyphs: ['⚡', '✦', '✨'],
+      count: text ? 10 : 5,
+      cls: 'mode-lightning',
+      minSize: 15,
+      maxSize: 24
+    },
+    hearts: {
+      glyphs: ['💖', '💕', '💗', '❤️'],
+      count: text ? 12 : 6,
+      cls: 'mode-hearts',
+      minSize: 14,
+      maxSize: 22
+    },
+    fire: {
+      glyphs: ['🔥', '🧡', '✨'],
+      count: text ? 14 : 7,
+      cls: 'mode-fire',
+      minSize: 15,
+      maxSize: 24
+    }
+  }[mode];
+
+  for (let i = 0; i < modeConfig.count; i++) {
+    const item = document.createElement('span');
+    item.className = `clear-effect-item ${modeConfig.cls}`;
+    item.textContent = modeConfig.glyphs[i % modeConfig.glyphs.length];
+
+    const fontSize = Math.round(modeConfig.minSize + Math.random() * (modeConfig.maxSize - modeConfig.minSize));
     const startX = rect.left + 8 + Math.random() * Math.max(8, w - 16);
     const startY = rect.top + 4 + Math.random() * Math.max(6, h - 8);
-    const dx = ((Math.random() - 0.5) * 64).toFixed(1) + 'px';
-    const dy = (-(45 + Math.random() * 68)).toFixed(1) + 'px';
-    const rot = ((Math.random() - 0.5) * 280).toFixed(0) + 'deg';
-    const dur = (0.7 + Math.random() * 0.55).toFixed(2) + 's';
+    const dx = ((Math.random() - 0.5) * 68).toFixed(1) + 'px';
+    const dy = (-(48 + Math.random() * 65)).toFixed(1) + 'px';
+    const rot = ((Math.random() - 0.5) * (mode === 'lightning' ? 35 : 55)).toFixed(0) + 'deg';
+    const dur = (mode === 'lightning' ? (0.48 + Math.random() * 0.32) : (0.72 + Math.random() * 0.45)).toFixed(2) + 's';
 
-    p.style.width = `${size}px`;
-    p.style.height = `${size}px`;
-    p.style.left = `${startX}px`;
-    p.style.top = `${startY}px`;
-    p.style.setProperty('--ash-dx', dx);
-    p.style.setProperty('--ash-dy', dy);
-    p.style.setProperty('--ash-rot', rot);
-    p.style.setProperty('--ash-dur', dur);
-    p.style.animationDuration = dur;
+    item.style.fontSize = `${fontSize}px`;
+    item.style.left = `${startX}px`;
+    item.style.top = `${startY}px`;
+    item.style.setProperty('--ash-dx', dx);
+    item.style.setProperty('--ash-dy', dy);
+    item.style.setProperty('--ash-rot', rot);
+    item.style.animationDuration = dur;
 
-    document.body.appendChild(p);
-    setTimeout(() => p.remove(), 1400);
+    document.body.appendChild(item);
+    setTimeout(() => item.remove(), 1400);
   }
+}
+
+function spawnAshDissolveOnInput(inputEl) {
+  spawnClearAnimationOnInput(inputEl);
 }
 
 clearBtn.onclick = () => {
   if (letterSpinning) return;
   if (!window.onlineManager?.isActive() && roundFinished) return;
+  const chosenMode = getSelectedClearAnimation();
   fields.forEach(x => {
-    spawnAshDissolveOnInput(x);
+    spawnClearAnimationOnInput(x);
     x.value = '';
   });
   ids.forEach(x => document.getElementById('score-' + x).value = '10');
   clearEarnedBadges();
   window.playSoundEffect?.('click');
-  status.textContent = '🌫️ تلاشى الكلام وتصاعد الرماد حتى اختفى.';
+
+  const statusByMode = {
+    ash: '🌫️ تلاشى الكلام وتصاعد الرماد حتى اختفى.',
+    lightning: '⚡ ومض البرق واختفى الكلام في لحظة!',
+    hearts: '💖 تطايرت القلوب واختفى الكلام بلطف.',
+    fire: '🔥 اشتعلت النار وتلاشت الكلمات فوراً!'
+  };
+  status.textContent = statusByMode[chosenMode] || statusByMode.ash;
 };
 
 checkBtn.onclick = () => {
@@ -4765,58 +5111,84 @@ newRoundBtn.onclick = () => {
 
 
 // =========================================================================
-// 2. مؤثرات صوتية مدمجة (Web Audio API) + اختيار لون الخلفية + تلميح كلمة
+// 2. مؤثرات صوتية شاملة لكل حدث (Web Audio API) + خلفيات متحركة (قلوب، نار، برق، رماد)
 // =========================================================================
 let soundEnabled = true;
 const toggleSoundBtn = document.getElementById('toggle-sound-btn');
+
+function playTone(ctx, freq, startOffset, duration, type = 'sine', peakGain = 0.12, endFreq = null) {
+  const now = ctx.currentTime + startOffset;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, now);
+  if (endFreq && endFreq !== freq) {
+    osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), now + duration);
+  }
+  gain.gain.setValueAtTime(0.0001, now);
+  gain.gain.linearRampToValueAtTime(peakGain, now + 0.015);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.start(now);
+  osc.stop(now + duration + 0.02);
+}
 
 function playSoundEffect(type) {
   if (!soundEnabled) return;
   try {
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     const ctx = new AudioCtx();
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.connect(gain);
-    gain.connect(ctx.destination);
+    if (ctx.state === 'suspended') ctx.resume();
 
-    const now = ctx.currentTime;
     if (type === 'tick') {
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(760, now);
-      gain.gain.setValueAtTime(0.12, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
-      osc.start(now);
-      osc.stop(now + 0.13);
+      playTone(ctx, 880, 0, 0.09, 'sine', 0.13, 620);
     } else if (type === 'bus') {
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(440, now);
-      osc.frequency.exponentialRampToValueAtTime(660, now + 0.18);
-      gain.gain.setValueAtTime(0.16, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
-      osc.start(now);
-      osc.stop(now + 0.23);
+      playTone(ctx, 392, 0, 0.12, 'triangle', 0.16, 523.25);
+      playTone(ctx, 523.25, 0.11, 0.14, 'triangle', 0.17, 659.25);
+      playTone(ctx, 783.99, 0.22, 0.22, 'triangle', 0.18, 1046.5);
     } else if (type === 'win') {
-      osc.type = 'triangle';
       [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
-        const o = ctx.createOscillator();
-        const g = ctx.createGain();
-        o.type = 'triangle';
-        o.frequency.setValueAtTime(freq, now + idx * 0.09);
-        g.gain.setValueAtTime(0.14, now + idx * 0.09);
-        g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.09 + 0.25);
-        o.connect(g);
-        g.connect(ctx.destination);
-        o.start(now + idx * 0.09);
-        o.stop(now + idx * 0.09 + 0.26);
+        playTone(ctx, freq, idx * 0.09, 0.24, 'triangle', 0.15);
       });
+    } else if (type === 'dice' || type === 'spin') {
+      playTone(ctx, 420, 0, 0.07, 'square', 0.06, 680);
+      playTone(ctx, 540, 0.07, 0.07, 'square', 0.06, 820);
+    } else if (type === 'clear_ash') {
+      playTone(ctx, 520, 0, 0.28, 'sine', 0.11, 220);
+    } else if (type === 'clear_lightning') {
+      playTone(ctx, 1250, 0, 0.07, 'sawtooth', 0.12, 240);
+      playTone(ctx, 980, 0.07, 0.11, 'square', 0.1, 180);
+    } else if (type === 'clear_hearts') {
+      playTone(ctx, 587.33, 0, 0.14, 'sine', 0.12, 783.99);
+      playTone(ctx, 783.99, 0.11, 0.18, 'sine', 0.12, 987.77);
+    } else if (type === 'clear_fire') {
+      playTone(ctx, 260, 0, 0.18, 'sawtooth', 0.11, 580);
+      playTone(ctx, 440, 0.12, 0.2, 'triangle', 0.11, 160);
+    } else if (type === 'check') {
+      playTone(ctx, 600, 0, 0.1, 'triangle', 0.11, 750);
+    } else if (type === 'hint') {
+      playTone(ctx, 659.25, 0, 0.12, 'sine', 0.12);
+      playTone(ctx, 880, 0.11, 0.16, 'sine', 0.12);
+    } else if (type === 'round_start') {
+      playTone(ctx, 440, 0, 0.11, 'triangle', 0.13, 554.37);
+      playTone(ctx, 554.37, 0.1, 0.16, 'triangle', 0.14, 659.25);
+    } else if (type === 'room_create') {
+      playTone(ctx, 493.88, 0, 0.11, 'triangle', 0.13);
+      playTone(ctx, 659.25, 0.1, 0.16, 'triangle', 0.14);
+    } else if (type === 'room_join') {
+      playTone(ctx, 523.25, 0, 0.1, 'sine', 0.12);
+      playTone(ctx, 783.99, 0.1, 0.15, 'sine', 0.13);
+    } else if (type === 'room_leave') {
+      playTone(ctx, 523.25, 0, 0.11, 'sine', 0.11, 349.23);
+    } else if (type === 'mode_switch') {
+      playTone(ctx, 480, 0, 0.08, 'triangle', 0.1, 640);
+    } else if (type === 'type_key') {
+      playTone(ctx, 720 + Math.random() * 140, 0, 0.03, 'sine', 0.025);
+    } else if (type === 'error') {
+      playTone(ctx, 240, 0, 0.14, 'sawtooth', 0.11, 170);
     } else {
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(580, now);
-      gain.gain.setValueAtTime(0.08, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
-      osc.start(now);
-      osc.stop(now + 0.1);
+      playTone(ctx, 580, 0, 0.09, 'sine', 0.09, 680);
     }
   } catch (e) {}
 }
@@ -4827,6 +5199,150 @@ toggleSoundBtn.onclick = () => {
   toggleSoundBtn.textContent = soundEnabled ? '🔊 الصوت: شغال' : '🔇 الصوت: مكتوم';
   if (soundEnabled) playSoundEffect('click');
 };
+
+// أصوات لكل الأزرار والقوائم في الصفحة بالكامل
+document.addEventListener('click', (ev) => {
+  const target = ev.target.closest('button, .mode-tab, .count-pill, .bg-swatch, .bot-card-header');
+  if (!target || target.disabled) return;
+  if (target.id === 'toggle-sound-btn') return;
+  if (target.id === 'finish-round') return;
+  if (target.id === 'clear') return;
+  if (target.id === 'random' || target.id === 'new-round') {
+    playSoundEffect('dice');
+    return;
+  }
+  if (target.id === 'check') {
+    playSoundEffect('check');
+    return;
+  }
+  if (target.id === 'hint-word-btn') {
+    playSoundEffect('hint');
+    return;
+  }
+  if (target.id === 'create-room-btn') {
+    playSoundEffect('room_create');
+    return;
+  }
+  if (target.id === 'join-room-btn') {
+    playSoundEffect('room_join');
+    return;
+  }
+  if (target.id === 'leave-room-btn') {
+    playSoundEffect('room_leave');
+    return;
+  }
+  if (target.classList.contains('mode-tab') || target.classList.contains('count-pill')) {
+    playSoundEffect('mode_switch');
+    return;
+  }
+  playSoundEffect('click');
+}, true);
+
+document.addEventListener('change', (ev) => {
+  if (ev.target.matches('select, input[type="color"]')) {
+    playSoundEffect('click');
+  }
+}, true);
+
+// نظام الخلفيات المتحركة: قلوب، نار، برق، رماد
+const bgThemeSelect = document.getElementById('bg-theme-select');
+const bgThemeLayer = document.getElementById('bg-theme-layer');
+
+const bgThemePresets = {
+  hearts: {
+    glyphs: ['💖', '💕', '💗', '❤️', '💘'],
+    count: 20,
+    minSize: 18,
+    maxSize: 34,
+    minDur: 7,
+    maxDur: 13,
+    opacity: 0.34,
+    spin: 45
+  },
+  fire: {
+    glyphs: ['🔥', '🧡', '✨', '🌋'],
+    count: 22,
+    minSize: 18,
+    maxSize: 34,
+    minDur: 5.5,
+    maxDur: 10.5,
+    opacity: 0.36,
+    spin: 65
+  },
+  lightning: {
+    glyphs: ['⚡', '✦', '✨', '🌩️'],
+    count: 16,
+    minSize: 18,
+    maxSize: 32,
+    minDur: 6,
+    maxDur: 11,
+    opacity: 0.35,
+    spin: 25
+  },
+  ash: {
+    glyphs: ['🌫️', '•', '◦', '✦'],
+    count: 26,
+    minSize: 10,
+    maxSize: 22,
+    minDur: 8,
+    maxDur: 15,
+    opacity: 0.32,
+    spin: 180
+  }
+};
+
+function renderAnimatedBackgroundTheme(themeName) {
+  const cleanTheme = ['hearts', 'fire', 'lightning', 'ash'].includes(themeName) ? themeName : 'default';
+  document.body.setAttribute('data-bg-theme', cleanTheme);
+  localStorage.setItem('atobis_bg_theme', cleanTheme);
+
+  if (!bgThemeLayer) return;
+  bgThemeLayer.innerHTML = '';
+
+  if (cleanTheme === 'default') return;
+
+  if (cleanTheme === 'lightning') {
+    const flash = document.createElement('div');
+    flash.className = 'bg-lightning-flash';
+    bgThemeLayer.appendChild(flash);
+  }
+
+  const cfg = bgThemePresets[cleanTheme];
+  for (let i = 0; i < cfg.count; i++) {
+    const el = document.createElement('span');
+    el.className = 'bg-floating-item';
+    el.textContent = cfg.glyphs[i % cfg.glyphs.length];
+
+    const size = Math.round(cfg.minSize + Math.random() * (cfg.maxSize - cfg.minSize));
+    const leftPct = Math.random() * 96;
+    const dx = ((Math.random() - 0.5) * 90).toFixed(0) + 'px';
+    const rot = ((Math.random() - 0.5) * cfg.spin * 2).toFixed(0) + 'deg';
+    const dur = (cfg.minDur + Math.random() * (cfg.maxDur - cfg.minDur)).toFixed(2) + 's';
+    const delay = (-Math.random() * cfg.maxDur).toFixed(2) + 's';
+
+    el.style.fontSize = `${size}px`;
+    el.style.left = `${leftPct}%`;
+    el.style.setProperty('--bg-sym-dx', dx);
+    el.style.setProperty('--bg-sym-rot', rot);
+    el.style.setProperty('--bg-sym-dur', dur);
+    el.style.setProperty('--bg-sym-delay', delay);
+    el.style.setProperty('--bg-sym-op', String(cfg.opacity));
+
+    bgThemeLayer.appendChild(el);
+  }
+}
+
+if (bgThemeSelect) {
+  const savedTheme = localStorage.getItem('atobis_bg_theme');
+  if (savedTheme) {
+    bgThemeSelect.value = savedTheme;
+  }
+  renderAnimatedBackgroundTheme(bgThemeSelect.value);
+  bgThemeSelect.onchange = () => {
+    renderAnimatedBackgroundTheme(bgThemeSelect.value);
+    playSoundEffect('mode_switch');
+  };
+}
 
 function applyBackgroundGradient(c1, c2) {
   document.documentElement.style.setProperty('--bg-primary', c1);
@@ -4840,6 +5356,10 @@ document.querySelectorAll('.bg-swatch').forEach(swatch => {
     swatch.classList.add('active');
     const [c1, c2] = swatch.dataset.bg.split(',');
     applyBackgroundGradient(c1, c2);
+    if (bgThemeSelect && bgThemeSelect.value !== 'default') {
+      bgThemeSelect.value = 'default';
+      renderAnimatedBackgroundTheme('default');
+    }
     playSoundEffect('click');
   };
 });
@@ -4849,6 +5369,10 @@ customColorInput.oninput = (e) => {
   document.querySelectorAll('.bg-swatch').forEach(s => s.classList.remove('active'));
   const hex = e.target.value;
   applyBackgroundGradient(hex, '#0b0f1c');
+  if (bgThemeSelect && bgThemeSelect.value !== 'default') {
+    bgThemeSelect.value = 'default';
+    renderAnimatedBackgroundTheme('default');
+  }
 };
 
 const savedBg = localStorage.getItem('atobis_bg_pair');
@@ -4872,7 +5396,7 @@ document.getElementById('hint-word-btn').onclick = () => {
   }
   const sample = pool[Math.floor(Math.random() * pool.length)];
   const firstCharHint = sample.slice(0, Math.min(2, sample.length));
-  playSoundEffect('click');
+  playSoundEffect('hint');
   status.textContent = `💡 تلميح لفئة (${catLabels[ids[targetIdx]]}) بحرف "${currLetter}": تبدأ بـ "${firstCharHint}..." (${sample.length} حروف)`;
 };
 
@@ -4880,6 +5404,7 @@ document.getElementById('hint-word-btn').onclick = () => {
 let typingTimeout = null;
 fields.forEach(inp => {
   inp.addEventListener('input', () => {
+    window.playSoundEffect?.('type_key');
     if (!window.onlineManager?.isActive() || !window.setPlayerTypingState) return;
     window.setPlayerTypingState(true);
     clearTimeout(typingTimeout);
