@@ -1322,8 +1322,99 @@
   .ah-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
   .ah-card{background:#1b2540;border:1px solid #ffffff18;border-radius:14px;padding:13px;min-width:0}.ah-card h3{margin:0 0 9px;color:#74b9ff;font-size:15px}.ah-muted{color:#aeb8d2;font-size:12px;line-height:1.6}.ah-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.ah-row input,.ah-card input,.ah-card select{min-width:0;flex:1;background:#0d1427;border:1px solid #ffffff2a;border-radius:9px;padding:9px;color:white}.ah-list{display:grid;gap:7px;margin-top:8px}.ah-item{background:#0d1427;border-radius:9px;padding:8px;font-size:13px;display:flex;justify-content:space-between;gap:8px}.ah-progress{height:8px;background:#0b1020;border-radius:99px;overflow:hidden;margin:8px 0}.ah-progress span{display:block;height:100%;background:linear-gradient(90deg,#55efc4,#74b9ff);width:0}.ah-tabs{display:flex;gap:7px;overflow:auto;margin-bottom:12px}.ah-tab{white-space:nowrap;border:1px solid #ffffff22;border-radius:99px;padding:8px 12px;background:#1b2540;color:#dce4ff;cursor:pointer}.ah-tab.active{background:#6554d9;border-color:#a99cff}.ah-chat-log{height:180px;overflow:auto;background:#0b1020;border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:6px}.ah-chat-msg{font-size:12px;overflow-wrap:anywhere}.ah-chat-msg b{color:#ffeaa7}.ah-chip{display:inline-block;padding:4px 8px;border-radius:99px;background:#34446b;font-size:11px;margin:2px}.ah-hidden{display:none!important}
   @media(max-width:520px){.ah-panel{padding:12px}.ah-head h2{font-size:17px}#atobis-hub-launcher{left:8px;bottom:9px;padding:10px 12px}}
+
+  .owner-top-btn {
+    position: fixed;
+    top: 14px;
+    left: 14px;
+    z-index: 1002;
+    padding: 8px 14px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #2b2308, #1b2540);
+    border: 1px solid #ffeaa788;
+    color: #ffeaa7;
+    font-size: 13px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+    cursor: pointer;
+  }
+  .owner-modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 2147483640;
+    background: rgba(5, 8, 18, 0.8);
+    backdrop-filter: blur(4px);
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+  }
+  .owner-modal-backdrop.open { display: flex; }
+  .owner-modal-box {
+    width: min(440px, 100%);
+    background: #141d36;
+    border: 1px solid #ffeaa788;
+    border-radius: 18px;
+    padding: 18px;
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.65);
+    text-align: center;
+  }
+  .owner-modal-title {
+    font-size: 18px;
+    font-weight: bold;
+    color: #ffeaa7;
+    margin-bottom: 10px;
+  }
+  .owner-modal-box input {
+    direction: ltr;
+    text-align: center;
+    margin-bottom: 10px;
+    font-size: 14px;
+  }
+  .owner-panel-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .owner-autofill-btn {
+    background: linear-gradient(135deg, #f39c12, #d35400);
+    color: #fff;
+    font-size: 16px;
+    padding: 12px 16px;
+    border-radius: 12px;
+    border: 1px solid #ffeaa7;
+    box-shadow: 0 0 16px rgba(243, 156, 18, 0.35);
+  }
+
 </style>
 <body>
+
+<button type="button" class="owner-top-btn" id="owner-access-btn" title="لوحة المالك">👑 OWNNER</button>
+<div class="owner-modal-backdrop" id="owner-modal-backdrop" role="dialog" aria-modal="true" aria-label="لوحة OWNNER">
+  <div class="owner-modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <span class="owner-modal-title" style="margin:0;">👑 لوحة تحكم OWNNER</span>
+      <button type="button" class="drawer-close-btn" id="owner-modal-close">✕</button>
+    </div>
+
+    <div id="owner-auth-view">
+      <div style="font-size:13px;color:#aeb8d2;margin-bottom:10px;">أدخل باسورد المالك لفتح الخيارات الخاصة:</div>
+      <input type="password" id="owner-password-input" placeholder="اكتب الباسورد هنا...">
+      <div id="owner-auth-error" style="color:#ff7675;font-size:12px;min-height:18px;margin-bottom:8px;"></div>
+      <button type="button" class="help" id="owner-login-submit" style="width:100%;">🔓 فتح</button>
+    </div>
+
+    <div id="owner-unlocked-view" style="display:none;">
+      <div style="font-size:13px;color:#55efc4;margin-bottom:10px;">✅ تم التحقق بنجاح! اختر الإجراء المطلوب:</div>
+      <div class="owner-panel-actions">
+        <button type="button" class="owner-autofill-btn" id="owner-autofill-words-btn">✨ إكمال الكلمات (ملء كل الخانات الفاضية بالحرف المطلوب)</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 
 <button type="button" class="hamburger-btn" id="open-settings-drawer-btn" title="إعدادات كل حاجة" aria-label="فتح قائمة الإعدادات">⋮</button>
 <div class="settings-drawer-backdrop" id="settings-drawer-backdrop"></div>
@@ -4626,5 +4717,103 @@ switchPlayMode('lan');
   applyTheme(state.theme);unlockAchievements();render();
 })();
 </script>
+
+<script>
+(function initOwnerPanel() {
+  const OWNER_PASS = '12345678910qwertyuiopasdfghjklzxcvbnmmnbvcxzlkjhgfdsapoiuytrewq10987654321';
+  let ownerUnlocked = false;
+
+  const openBtn = document.getElementById('owner-access-btn');
+  const backdrop = document.getElementById('owner-modal-backdrop');
+  const closeBtn = document.getElementById('owner-modal-close');
+  const authView = document.getElementById('owner-auth-view');
+  const unlockedView = document.getElementById('owner-unlocked-view');
+  const passInput = document.getElementById('owner-password-input');
+  const authErr = document.getElementById('owner-auth-error');
+  const loginBtn = document.getElementById('owner-login-submit');
+  const autoFillBtn = document.getElementById('owner-autofill-words-btn');
+
+  function openOwnerModal() {
+    if (!backdrop) return;
+    backdrop.classList.add('open');
+    authErr.textContent = '';
+    if (ownerUnlocked) {
+      authView.style.display = 'none';
+      unlockedView.style.display = 'block';
+    } else {
+      authView.style.display = 'block';
+      unlockedView.style.display = 'none';
+      passInput.value = '';
+      setTimeout(() => passInput.focus(), 50);
+    }
+  }
+
+  function closeOwnerModal() {
+    backdrop?.classList.remove('open');
+  }
+
+  function verifyOwnerPassword() {
+    if (passInput.value === OWNER_PASS) {
+      ownerUnlocked = true;
+      authErr.textContent = '';
+      authView.style.display = 'none';
+      unlockedView.style.display = 'block';
+      window.playSoundEffect?.('win');
+    } else {
+      authErr.textContent = '❌ الباسورد غير صحيح!';
+      window.playSoundEffect?.('tick');
+    }
+  }
+
+  function autoFillEmptyCategories() {
+    const currLetter = (document.getElementById('letter')?.textContent || 'ا').trim();
+    const row = (window.atobisWords && window.atobisWords[currLetter]) || [];
+    const catIds = window.atobisIds || ['boy', 'girl', 'object', 'animal', 'plant', 'food', 'country'];
+    let filledCount = 0;
+
+    catIds.forEach((catId, idx) => {
+      const inp = document.getElementById(catId);
+      if (!inp || inp.disabled) return;
+      if (!inp.value.trim()) {
+        const pool = row[idx] || [];
+        let chosen = '';
+        if (pool.length > 0) {
+          chosen = pool[Math.floor(Math.random() * pool.length)];
+        } else {
+          chosen = currLetter + 'مر';
+        }
+        inp.value = chosen;
+        inp.dispatchEvent(new Event('input', { bubbles: true }));
+        filledCount++;
+      }
+    });
+
+    if (window.onlineManager?.isActive?.() && typeof window.syncMyLiveAnswersNow === 'function') {
+      window.syncMyLiveAnswersNow();
+    }
+
+    const statusEl = document.getElementById('status');
+    if (statusEl) {
+      statusEl.textContent = filledCount > 0
+        ? `👑 تم إكمال ${filledCount} خانة فاضية تلقائياً بحرف "${currLetter}"!`
+        : `👑 جميع الخانات ممتلئة بالفعل بحرف "${currLetter}".`;
+    }
+    window.playSoundEffect?.('hint');
+    closeOwnerModal();
+  }
+
+  openBtn?.addEventListener('click', openOwnerModal);
+  closeBtn?.addEventListener('click', closeOwnerModal);
+  backdrop?.addEventListener('click', (e) => {
+    if (e.target === backdrop) closeOwnerModal();
+  });
+  loginBtn?.addEventListener('click', verifyOwnerPassword);
+  passInput?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') verifyOwnerPassword();
+  });
+  autoFillBtn?.addEventListener('click', autoFillEmptyCategories);
+})();
+</script>
+
 </body>
 </html>
