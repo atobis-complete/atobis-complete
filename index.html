@@ -1513,12 +1513,6 @@
 
   <section class="panel">
 
-    <!-- شريط الألقاب الدائمة (تبقى معاك علطول) -->
-    <div class="permanent-titles-box" id="permanent-titles-box">
-      <div class="permanent-titles-header">🏅 ألقابك الدائمة (اضغط لتجهيز لقب — يبقى معاك علطول)</div>
-      <div class="permanent-titles-list" id="permanent-titles-list"></div>
-    </div>
-
 
     <!-- التبديل بين وضع اللعب أونلاين على نفس الشبكة ووضع اللعب الفردي/البوتات -->
     <div class="mode-switcher">
@@ -1782,6 +1776,81 @@
       </div>
     </div>
 
+    <!-- كل الألقاب والإعدادات في الأسفل بالكامل -->
+    <div class="permanent-titles-box" id="permanent-titles-box" style="margin-top:20px;">
+      <div class="permanent-titles-header">🏅 ألقابك الدائمة (اضغط لتجهيز لقب — يبقى معاك علطول)</div>
+      <div class="permanent-titles-list" id="permanent-titles-list"></div>
+    </div>
+
+    <div class="setup-box" id="bottom-all-settings-box" style="margin-top:16px;text-align:right;">
+      <div class="setup-title" style="text-align:center;">⚙️ كل إعدادات اللعبة والمظهر والصوت</div>
+      <div class="setup-controls" style="justify-content:flex-start;gap:14px;">
+        <div class="control-pill">
+          <label for="bottom-bg-theme">🌌 الخلفية المتحركة:</label>
+          <select id="bottom-bg-theme">
+            <option value="default">✨ افتراضي</option>
+            <option value="hearts">💖 قلوب</option>
+            <option value="fire">🔥 نار</option>
+            <option value="lightning">⚡ برق</option>
+            <option value="ash">🌫️ رماد</option>
+          </select>
+        </div>
+
+        <div class="control-pill">
+          <label for="bottom-clear-anim">✨ أنيمشن المسح:</label>
+          <select id="bottom-clear-anim">
+            <option value="ash">🌫️ رماد</option>
+            <option value="lightning">⚡ برق</option>
+            <option value="hearts">💖 قلوب</option>
+            <option value="fire">🔥 نار</option>
+          </select>
+        </div>
+
+        <div class="control-pill">
+          <label for="bottom-bot-count">🤖 عدد البوتات:</label>
+          <select id="bottom-bot-count">
+            <option value="0">بدون بوتات (فردي)</option>
+            <option value="1">1 بوت</option>
+            <option value="2">2 بوت</option>
+            <option value="3">3 بوتات</option>
+            <option value="4">4 بوتات</option>
+          </select>
+        </div>
+
+        <div class="control-pill">
+          <label for="bottom-bot-diff">🎚️ صعوبة البوتات:</label>
+          <select id="bottom-bot-diff">
+            <option value="easy">سهل</option>
+            <option value="normal">عادي</option>
+            <option value="medium">متوسط</option>
+            <option value="hard">صعب</option>
+            <option value="very_hard">صعب جدا</option>
+            <option value="extreme">صعوبه قصوى</option>
+          </select>
+        </div>
+
+        <div class="control-pill">
+          <label for="bottom-rounds-mode">🏆 نظام الجولات:</label>
+          <select id="bottom-rounds-mode">
+            <option value="10">بطولة 10 جولات</option>
+            <option value="1">جولة واحدة سريعة</option>
+          </select>
+        </div>
+
+        <div class="control-pill">
+          <label for="bottom-timer">⏱️ مؤقت الجولة:</label>
+          <select id="bottom-timer">
+            <option value="0">بدون مؤقت</option>
+            <option value="45">45 ثانية</option>
+            <option value="60">60 ثانية</option>
+          </select>
+        </div>
+
+        <button type="button" class="mini-pill-btn" id="bottom-toggle-sound">🔊 الصوت: شغال</button>
+        <button type="button" class="mini-pill-btn" id="bottom-hint-btn">💡 تلميح كلمة</button>
+      </div>
+    </div>
+
     <div class="hint">في اللعب الجماعي: تأكد أن جميع اللاعبين متصلون بنفس شبكة الواي فاي ليتمكنوا من رؤية الغرفة والانضمام إليها!</div>
   </section>
 </main>
@@ -1922,35 +1991,7 @@
       alert('يرجى وضع بيانات Firebase في الكود أولاً لتفعيل اللعب الأونلاين.');
       return;
     }
-    if (!currentNetworkKey) await 
-  window.sendOnlineReaction = async (emoji) => {
-    if (!db || !currentNetworkKey || !activeRoomCode) return;
-    const senderName = getPlayerName();
-    await update(ref(db, `networkRooms/${currentNetworkKey}/${activeRoomCode}`), {
-      reaction: { emoji, senderId: myPlayerId, senderName, ts: Date.now() },
-      eventFeed: `${emoji} أرسل ${senderName} تفاعلاً سريعاً`
-    });
-  };
-
-  window.activateOnlinePower = async (powerId) => {
-    if (!db || !currentNetworkKey || !activeRoomCode) return false;
-    const roomPath = `networkRooms/${currentNetworkKey}/${activeRoomCode}`;
-    const snap = await get(ref(db, `${roomPath}/players/${myPlayerId}`));
-    const pData = snap.val() || {};
-    if (pData.usedPowers && pData.usedPowers[powerId]) return false;
-
-    const extra = {};
-    if (powerId === 'double_cat') {
-      const targetCat = window.atobisIds.find(c => !document.getElementById(c).value.trim()) || 'country';
-      extra[`players/${myPlayerId}/doubleCatTarget`] = targetCat;
-    }
-    extra[`players/${myPlayerId}/activePower`] = powerId;
-    extra['eventFeed'] = `⚡ فعّل ${getPlayerName()} قدرة خاصة في الجولة!`;
-    await update(ref(db, roomPath), extra);
-    return true;
-  };
-
-  detectNetworkKey();
+    if (!currentNetworkKey) await detectNetworkKey();
 
     const playerName = getPlayerName();
     const code = generateRoomCode();
@@ -2540,6 +2581,33 @@
         typing: Boolean(isTyping)
       });
     } catch (e) {}
+  };
+
+  window.sendOnlineReaction = async (emoji) => {
+    if (!db || !currentNetworkKey || !activeRoomCode) return;
+    const senderName = getPlayerName();
+    await update(ref(db, `networkRooms/${currentNetworkKey}/${activeRoomCode}`), {
+      reaction: { emoji, senderId: myPlayerId, senderName, ts: Date.now() },
+      eventFeed: `${emoji} أرسل ${senderName} تفاعلاً سريعاً`
+    });
+  };
+
+  window.activateOnlinePower = async (powerId) => {
+    if (!db || !currentNetworkKey || !activeRoomCode) return false;
+    const roomPath = `networkRooms/${currentNetworkKey}/${activeRoomCode}`;
+    const snap = await get(ref(db, `${roomPath}/players/${myPlayerId}`));
+    const pData = snap.val() || {};
+    if (pData.usedPowers && pData.usedPowers[powerId]) return false;
+
+    const extra = {};
+    if (powerId === 'double_cat') {
+      const targetCat = window.atobisIds.find(c => !document.getElementById(c).value.trim()) || 'country';
+      extra[`players/${myPlayerId}/doubleCatTarget`] = targetCat;
+    }
+    extra[`players/${myPlayerId}/activePower`] = powerId;
+    extra['eventFeed'] = `⚡ فعّل ${getPlayerName()} قدرة خاصة في الجولة!`;
+    await update(ref(db, roomPath), extra);
+    return true;
   };
 
   detectNetworkKey();
@@ -6627,7 +6695,34 @@ switchPlayMode('lan');
       chip.onclick = () => {
         equippedTitle = titleText;
         savePermanentTitles();
-        renderPermanentTitlesBar();
+      
+  // ربط الإعدادات السفلية بباقي عناصر التحكم
+  const syncPair = (aId, bId) => {
+    const a = document.getElementById(aId);
+    const b = document.getElementById(bId);
+    if (!a || !b) return;
+    a.value = b.value;
+    a.addEventListener('change', () => { b.value = a.value; b.dispatchEvent(new Event('change')); });
+    b.addEventListener('change', () => { a.value = b.value; });
+  };
+  syncPair('bottom-bg-theme', 'bg-theme-select');
+  syncPair('bottom-clear-anim', 'clear-anim-select');
+  syncPair('bottom-bot-count', 'bot-count-select');
+  syncPair('bottom-bot-diff', 'bot-difficulty');
+  syncPair('bottom-rounds-mode', 'rounds-mode-select');
+  syncPair('bottom-timer', 'round-timer-select');
+
+  const bottomSoundBtn = document.getElementById('bottom-toggle-sound');
+  const topSoundBtn = document.getElementById('toggle-sound-btn');
+  bottomSoundBtn?.addEventListener('click', () => {
+    topSoundBtn?.click();
+    if (bottomSoundBtn && topSoundBtn) bottomSoundBtn.textContent = topSoundBtn.textContent;
+  });
+  document.getElementById('bottom-hint-btn')?.addEventListener('click', () => {
+    document.getElementById('hint-word-btn')?.click();
+  });
+
+  renderPermanentTitlesBar();
         window.playSoundEffect?.('click');
         window.setLiveEventText?.(`👑 تم تجهيز لقبك الدائم: ${titleText}`);
       };
