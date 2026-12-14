@@ -2270,10 +2270,13 @@
             });
             await update(ref(db, `${roomPath}/players/${myPlayerId}`), {
               answers: latestAnswers,
-              finished: true
+              finished: true,
+              typing: false
             });
 
             if (isHost) {
+              // مهلة قصيرة (650ms) ليصل تحديث إجابات باقي اللاعبين إلى Firebase قبل احتساب النقاط
+              await new Promise(res => setTimeout(res, 650));
               const freshSnap = await get(ref(db, roomPath));
               if (freshSnap.exists() && freshSnap.val().status === 'playing') {
                 await revealOnlineRoundResults(freshSnap.val());
@@ -2426,13 +2429,23 @@
 
     if (entries.length === 0) return;
 
-    // عرض النقاط تحت خانات اللاعب الحالي
+    // عرض النقاط تحت خانات اللاعب الحالي (مع قراءة الخانة المكتوبة محلياً إن تأخر تزامنها)
     const me = entries.find(e => e.id === myPlayerId);
     if (me) {
       window.atobisIds.forEach(cat => {
         const badge = document.getElementById('earned-' + cat);
-        const ans = me.answers[cat] || '';
-        const pts = me.catPoints[cat] ?? 0;
+        const localInputVal = (document.getElementById(cat)?.value || '').trim();
+        const ans = (me.answers[cat] || localInputVal || '').trim();
+        let pts = me.catPoints[cat] ?? 0;
+        if (!me.answers[cat] && localInputVal) {
+          const catIdxFallback = window.atobisIds.indexOf(cat);
+          const checkFallback = window.isValidCategoryAnswer(localInputVal, room.letter, catIdxFallback, false);
+          if (checkFallback.valid) {
+            pts = 10;
+            me.answers[cat] = localInputVal;
+            me.catPoints[cat] = pts;
+          }
+        }
         const catIdx = window.atobisIds.indexOf(cat);
         const check = window.isValidCategoryAnswer(ans, room.letter, catIdx, Boolean(me.rejected?.[cat]));
         if (!ans) {
@@ -2626,6 +2639,19 @@
     try {
       await update(ref(db, `networkRooms/${currentNetworkKey}/${activeRoomCode}/players/${myPlayerId}`), {
         typing: Boolean(isTyping)
+      });
+    } catch (e) {}
+  };
+
+  window.syncMyLiveAnswersNow = async () => {
+    if (!db || !currentNetworkKey || !activeRoomCode || !myPlayerId) return;
+    try {
+      const liveAnswers = {};
+      window.atobisIds.forEach(cat => {
+        liveAnswers[cat] = (document.getElementById(cat)?.value || '').trim();
+      });
+      await update(ref(db, `networkRooms/${currentNetworkKey}/${activeRoomCode}/players/${myPlayerId}`), {
+        answers: liveAnswers
       });
     } catch (e) {}
   };
@@ -6295,17 +6321,27 @@ document.getElementById('hint-word-btn').onclick = () => {
   status.textContent = `💡 تلميح لفئة (${catLabels[ids[targetIdx]]}) بحرف "${currLetter}": تبدأ بـ "${firstCharHint}..." (${sample.length} حروف)`;
 };
 
-// بث حالة الكتابة الحية في الغرفة الأونلاين
+// بث حالة الكتابة الحية + حفظ الإجابات تلقائياً في الغرفة الأونلاين لضمان عدم ضياع أي خانة
 let typingTimeout = null;
+let liveAnswersSyncTimeout = null;
 fields.forEach(inp => {
   inp.addEventListener('input', () => {
     window.playSoundEffect?.('type_key');
-    if (!window.onlineManager?.isActive() || !window.setPlayerTypingState) return;
-    window.setPlayerTypingState(true);
+    if (!window.onlineManager?.isActive()) return;
+    window.setPlayerTypingState?.(true);
     clearTimeout(typingTimeout);
     typingTimeout = setTimeout(() => {
-      window.setPlayerTypingState(false);
+      window.setPlayerTypingState?.(false);
     }, 1500);
+    clearTimeout(liveAnswersSyncTimeout);
+    liveAnswersSyncTimeout = setTimeout(() => {
+      window.syncMyLiveAnswersNow?.();
+    }, 220);
+  });
+  inp.addEventListener('blur', () => {
+    if (window.onlineManager?.isActive()) {
+      window.syncMyLiveAnswersNow?.();
+    }
   });
 });
 
