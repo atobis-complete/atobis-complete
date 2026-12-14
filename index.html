@@ -76,7 +76,6 @@
   .reset-series-btn { background: linear-gradient(135deg, #d63031, #e17055); }
   .actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
 
-  /* شريط اختيار وضع اللعب (أونلاين نفس الشبكة أو فردي/بوتات) */
   .mode-switcher {
     display: flex;
     gap: 10px;
@@ -99,7 +98,6 @@
     box-shadow: 0 0 15px #4db8ff55;
   }
 
-  /* صندوق اللعب الأونلاين من أي مكان */
   .lan-box {
     background: #111a30;
     border: 1px solid #00cec955;
@@ -137,7 +135,7 @@
     margin-bottom: 12px;
   }
   .lan-form-row input {
-    max-width: 200px;
+    max-width: 210px;
     padding: 10px 12px;
     font-size: 15px;
   }
@@ -224,7 +222,6 @@
     line-height: 1.6;
   }
 
-  /* صندوق إعداد المنافسة واختيار عدد البوتات وعدد الجولات */
   .setup-box {
     background: #111a30;
     border: 1px solid #8b7cff44;
@@ -288,7 +285,6 @@
     box-shadow: 0 0 12px #8b7cff55;
   }
 
-  /* شريط تقدم الجولات */
   .round-progress-bar {
     margin-top: 14px;
     background: #1b2540;
@@ -393,7 +389,6 @@
     line-height: 1.7;
   }
 
-  /* لوحات البوتات القابلة للطي والفتح */
   .bots-section {
     margin-top: 22px;
     display: none;
@@ -529,7 +524,6 @@
     margin-right: 6px;
   }
 
-  /* لوحة النتائج النهائية وإعلان الفائز */
   .scoreboard {
     display: none;
     margin-top: 20px;
@@ -585,7 +579,6 @@
   .standing-pts { font-size: 22px; font-weight: bold; color: #55efc4; }
   .standing-total { font-size: 13px; font-weight: bold; color: #ffeaa7; margin-top: 4px; }
 
-  /* سجل تفصيل الجولات والمقارنة بين اللاعبين */
   .history-wrap {
     margin-top: 16px;
     overflow-x: auto;
@@ -624,20 +617,9 @@
   }
 
   @keyframes bgDrift {
-    0% {
-      background-position: 50% 0%, 15% 25%, 85% 70%;
-    }
-    50% {
-      background-position: 50% 35%, 75% 65%, 20% 30%;
-    }
-    100% {
-      background-position: 50% 0%, 15% 25%, 85% 70%;
-    }
-  }
-
-  @keyframes bgPulseGlow {
-    0%, 100% { opacity: 0.45; transform: scale(1); }
-    50% { opacity: 0.85; transform: scale(1.04); }
+    0% { background-position: 50% 0%, 15% 25%, 85% 70%; }
+    50% { background-position: 50% 35%, 75% 65%, 20% 30%; }
+    100% { background-position: 50% 0%, 15% 25%, 85% 70%; }
   }
 
   @keyframes bgFloatSymbol {
@@ -645,12 +627,8 @@
       transform: translate3d(0, 105vh, 0) rotate(0deg) scale(0.8);
       opacity: 0;
     }
-    15% {
-      opacity: var(--bg-sym-op, 0.35);
-    }
-    85% {
-      opacity: var(--bg-sym-op, 0.35);
-    }
+    15% { opacity: var(--bg-sym-op, 0.35); }
+    85% { opacity: var(--bg-sym-op, 0.35); }
     100% {
       transform: translate3d(var(--bg-sym-dx, 24px), -12vh, 0) rotate(var(--bg-sym-rot, 120deg)) scale(1.05);
       opacity: 0;
@@ -678,10 +656,7 @@
     transition: background-color .45s ease, background-image .45s ease;
   }
 
-  body > main {
-    position: relative;
-    z-index: 2;
-  }
+  body > main { position: relative; z-index: 2; }
 
   .bg-theme-layer {
     position: fixed;
@@ -749,265 +724,6 @@
     animation: bgFloatSymbol var(--bg-sym-dur, 9s) linear var(--bg-sym-delay, 0s) infinite;
   }
 
-  .bg-theme-select-wrap {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    background: #1b2540;
-    border: 1px solid #526080;
-    padding: 5px 10px;
-    border-radius: 11px;
-    font-size: 13px;
-    color: #ffeaa7;
-  }
-
-  .bg-theme-select-wrap select {
-    width: auto;
-    padding: 4px 8px;
-    font-size: 13px;
-    border-radius: 8px;
-    background: #111a30;
-    border: 1px solid #6c7ea8;
-    color: #fff;
-    cursor: pointer;
-  }
-
-  /* تأثيرات أنيمشن مسح الإجابات: رماد، برق، قلوب، نار */
-  @keyframes ashFloatUp {
-    0% {
-      opacity: 1;
-      transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
-    }
-    65% {
-      opacity: 0.75;
-    }
-    100% {
-      opacity: 0;
-      transform: translate3d(var(--ash-dx, 0px), var(--ash-dy, -75px), 0) scale(0.3) rotate(var(--ash-rot, 140deg));
-    }
-  }
-
-  @keyframes textDissolve {
-    0% {
-      opacity: 1;
-      transform: translate3d(0, 0, 0) scale(1);
-    }
-    100% {
-      opacity: 0;
-      transform: translate3d(0, -18px, 0) scale(0.96);
-    }
-  }
-
-  @keyframes clearLightningFlash {
-    0% {
-      opacity: 0;
-      transform: translate3d(0, 0, 0) scale(0.85) skewX(-8deg);
-    }
-    20% {
-      opacity: 1;
-      transform: translate3d(0, -4px, 0) scale(1.08) skewX(6deg);
-    }
-    55% {
-      opacity: 0.9;
-      transform: translate3d(var(--ash-dx, 10px), -14px, 0) scale(1.02) skewX(-4deg);
-    }
-    100% {
-      opacity: 0;
-      transform: translate3d(var(--ash-dx, 0px), -28px, 0) scale(0.92) skewX(0deg);
-    }
-  }
-
-  @keyframes clearHeartRise {
-    0% {
-      opacity: 1;
-      transform: translate3d(0, 0, 0) scale(0.75) rotate(0deg);
-    }
-    40% {
-      opacity: 1;
-      transform: translate3d(calc(var(--ash-dx, 0px) * 0.5), calc(var(--ash-dy, -75px) * 0.45), 0) scale(1.22) rotate(var(--ash-rot, 15deg));
-    }
-    100% {
-      opacity: 0;
-      transform: translate3d(var(--ash-dx, 0px), var(--ash-dy, -85px), 0) scale(0.5) rotate(calc(var(--ash-rot, 20deg) * -1));
-    }
-  }
-
-  @keyframes clearFireSurge {
-    0% {
-      opacity: 1;
-      transform: translate3d(0, 4px, 0) scale(0.85) rotate(0deg);
-      filter: brightness(1.3);
-    }
-    45% {
-      opacity: 0.95;
-      transform: translate3d(var(--ash-dx, 0px), calc(var(--ash-dy, -75px) * 0.55), 0) scale(1.25) rotate(var(--ash-rot, 25deg));
-      filter: brightness(1.5);
-    }
-    100% {
-      opacity: 0;
-      transform: translate3d(calc(var(--ash-dx, 0px) * 1.2), var(--ash-dy, -85px), 0) scale(0.25) rotate(calc(var(--ash-rot, 45deg) * 1.5));
-      filter: brightness(0.9);
-    }
-  }
-
-  .ash-particle {
-    position: fixed !important;
-    pointer-events: none !important;
-    z-index: 2147483647 !important;
-    border-radius: 50%;
-    background: #e6ecff;
-    box-shadow: 0 0 8px rgba(230, 236, 255, 0.9), 0 0 14px rgba(170, 185, 220, 0.6);
-    will-change: transform, opacity;
-    animation-name: ashFloatUp !important;
-    animation-timing-function: cubic-bezier(0.2, 0.85, 0.35, 1) !important;
-    animation-fill-mode: forwards !important;
-  }
-
-  .clear-effect-item {
-    position: fixed !important;
-    pointer-events: none !important;
-    z-index: 2147483647 !important;
-    user-select: none;
-    will-change: transform, opacity;
-    animation-fill-mode: forwards !important;
-  }
-
-  .clear-effect-item.mode-lightning {
-    color: #fff275;
-    text-shadow: 0 0 10px #4db8ff, 0 0 22px #ffeaa7, 0 0 32px #74b9ff;
-    animation-name: clearLightningFlash !important;
-    animation-timing-function: cubic-bezier(0.15, 0.9, 0.3, 1) !important;
-  }
-
-  .clear-effect-item.mode-hearts {
-    color: #ff6b8b;
-    text-shadow: 0 0 10px rgba(255, 107, 139, 0.85), 0 0 18px rgba(255, 159, 178, 0.6);
-    animation-name: clearHeartRise !important;
-    animation-timing-function: ease-out !important;
-  }
-
-  .clear-effect-item.mode-fire {
-    color: #ff9f1c;
-    text-shadow: 0 0 10px #ff5400, 0 0 20px #ffbd00, 0 0 28px #ff0054;
-    animation-name: clearFireSurge !important;
-    animation-timing-function: cubic-bezier(0.2, 0.85, 0.35, 1) !important;
-  }
-
-  .ash-ghost-text {
-    position: fixed !important;
-    pointer-events: none !important;
-    z-index: 2147483646 !important;
-    color: #ffffff;
-    text-shadow: 0 0 10px rgba(220, 230, 255, 0.9), 0 2px 6px rgba(0, 0, 0, 0.65);
-    font-family: Tahoma, Arial, sans-serif;
-    font-weight: bold;
-    white-space: nowrap;
-    will-change: transform, opacity;
-    animation: textDissolve 0.75s ease-out forwards !important;
-  }
-
-  .clear-anim-select-wrap {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    background: #1b2540;
-    border: 1px solid #526080;
-    padding: 5px 10px;
-    border-radius: 11px;
-    font-size: 13px;
-    color: #ffeaa7;
-  }
-
-  .clear-anim-select-wrap select {
-    width: auto;
-    padding: 4px 8px;
-    font-size: 13px;
-    border-radius: 8px;
-    background: #111a30;
-    border: 1px solid #6c7ea8;
-    color: #fff;
-    cursor: pointer;
-  }
-
-  @keyframes floatPulse {
-    0%, 100% { transform: translateY(0) scale(1); }
-    50% { transform: translateY(-4px) scale(1.02); }
-  }
-  @keyframes urgPulse {
-    0%, 100% { transform: scale(1); box-shadow: 0 0 18px #ff6b6b66; }
-    50% { transform: scale(1.04); box-shadow: 0 0 32px #ff4757cc; }
-  }
-  @keyframes cardEntrance {
-    0% { opacity: 0; transform: translateY(14px) scale(0.96); }
-    100% { opacity: 1; transform: translateY(0) scale(1); }
-  }
-  @keyframes softGlow {
-    0%, 100% { box-shadow: 0 0 0 0 rgba(139, 124, 255, 0); }
-    50% { box-shadow: 0 0 18px rgba(139, 124, 255, 0.35); }
-  }
-  @keyframes badgePop {
-    0% { opacity: 0; transform: scale(0.75); }
-    70% { transform: scale(1.06); }
-    100% { opacity: 1; transform: scale(1); }
-  }
-
-  .top, .panel { animation: cardEntrance .45s cubic-bezier(.2, .85, .25, 1); }
-  .entry {
-    background: var(--card-bg);
-    border: 1px solid #ffffff15;
-    border-radius: 15px;
-    padding: 12px;
-    transition: transform .2s ease, border-color .25s ease, box-shadow .25s ease;
-    animation: cardEntrance .4s ease backwards;
-  }
-  .entry:hover {
-    transform: translateY(-3px);
-    border-color: #8b7cff88;
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
-  }
-  .entry:focus-within {
-    transform: translateY(-3px) scale(1.01);
-    border-color: #4db8ff;
-    box-shadow: 0 0 18px rgba(77, 184, 255, 0.28);
-  }
-  .letter {
-    animation: floatPulse 3s ease-in-out infinite;
-    transition: box-shadow .3s ease, transform .2s ease;
-  }
-  button {
-    animation: badgePop .3s ease;
-  }
-  button:hover:not(:disabled) {
-    transform: translateY(-2px);
-    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28);
-  }
-  .player-badge {
-    transition: transform .2s ease, border-color .25s ease, background .25s ease;
-    animation: badgePop .28s ease;
-  }
-  .player-badge.typing-live {
-    border-color: #74b9ff;
-    background: #1e2d52;
-    animation: softGlow 1.5s infinite;
-  }
-  .standing-card {
-    animation: cardEntrance .4s ease backwards;
-    transition: transform .2s ease;
-  }
-  .standing-card:hover { transform: translateY(-3px); }
-
-  .toolbar-extras {
-    display: flex;
-    gap: 10px;
-    justify-content: center;
-    align-items: center;
-    flex-wrap: wrap;
-    margin-bottom: 14px;
-    background: #111a30aa;
-    border: 1px solid #ffffff18;
-    border-radius: 16px;
-    padding: 10px 14px;
-  }
   .bg-picker-group {
     display: inline-flex;
     align-items: center;
@@ -1082,7 +798,6 @@
     button { padding: 11px 14px; font-size: 15px; }
   }
 
-  /* === نظام العملات + المتجر + القدرات + المؤقت + التفاعلات + الألقاب === */
   .coins-pill {
     display: inline-flex;
     align-items: center;
@@ -1139,10 +854,9 @@
     font-size: 13px;
     color: #d6e4ff;
     display: flex;
-    align-items: center;
-    justify-content: space-between;
+    flex-direction: column;
+    align-items: stretch;
     gap: 10px;
-    flex-wrap: wrap;
   }
   .live-feed-text { flex: 1; min-width: 200px; }
   .reaction-bar {
@@ -1150,6 +864,7 @@
     gap: 6px;
     align-items: center;
     flex-wrap: wrap;
+    order: 2;
   }
   .react-btn {
     padding: 5px 10px;
@@ -1273,8 +988,6 @@
     100% { transform: translate3d(var(--cf-dx, 40px), 102vh, 0) rotate(var(--cf-rot, 540deg)); opacity: 0; }
   }
 
-
-  /* === زر الثلاث شرط (قائمة إعدادات كل حاجة) + شريط الألقاب الدائمة === */
   .hamburger-btn {
     position: fixed;
     top: 14px;
@@ -1287,7 +1000,8 @@
     background: linear-gradient(135deg, #26345b, #1b2540);
     border: 1px solid #ffeaa766;
     color: #ffeaa7;
-    font-size: 22px;
+    font-size: 25px;
+    line-height: 1;
     display: grid;
     place-items: center;
     box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
@@ -1399,8 +1113,6 @@
     box-shadow: 0 0 12px rgba(255, 234, 167, 0.45);
   }
 
-
-  /* === ليدربورد أكثر 3 معهم فلوس === */
   .top-coins-leaderboard {
     background: linear-gradient(135deg, #16213e, #111a30);
     border: 1px solid #ffeaa755;
@@ -1452,6 +1164,164 @@
     white-space: nowrap;
   }
 
+  @keyframes ashFloatUp {
+    0% { opacity: 1; transform: translate3d(0, 0, 0) scale(1) rotate(0deg); }
+    65% { opacity: 0.75; }
+    100% {
+      opacity: 0;
+      transform: translate3d(var(--ash-dx, 0px), var(--ash-dy, -75px), 0) scale(0.3) rotate(var(--ash-rot, 140deg));
+    }
+  }
+  @keyframes textDissolve {
+    0% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    100% { opacity: 0; transform: translate3d(0, -18px, 0) scale(0.96); }
+  }
+  @keyframes clearLightningFlash {
+    0% { opacity: 0; transform: translate3d(0, 0, 0) scale(0.85) skewX(-8deg); }
+    20% { opacity: 1; transform: translate3d(0, -4px, 0) scale(1.08) skewX(6deg); }
+    55% { opacity: 0.9; transform: translate3d(var(--ash-dx, 10px), -14px, 0) scale(1.02) skewX(-4deg); }
+    100% { opacity: 0; transform: translate3d(var(--ash-dx, 0px), -28px, 0) scale(0.92) skewX(0deg); }
+  }
+  @keyframes clearHeartRise {
+    0% { opacity: 1; transform: translate3d(0, 0, 0) scale(0.75) rotate(0deg); }
+    40% { opacity: 1; transform: translate3d(calc(var(--ash-dx, 0px) * 0.5), calc(var(--ash-dy, -75px) * 0.45), 0) scale(1.22) rotate(var(--ash-rot, 15deg)); }
+    100% { opacity: 0; transform: translate3d(var(--ash-dx, 0px), var(--ash-dy, -85px), 0) scale(0.5) rotate(calc(var(--ash-rot, 20deg) * -1)); }
+  }
+  @keyframes clearFireSurge {
+    0% { opacity: 1; transform: translate3d(0, 4px, 0) scale(0.85) rotate(0deg); filter: brightness(1.3); }
+    45% { opacity: 0.95; transform: translate3d(var(--ash-dx, 0px), calc(var(--ash-dy, -75px) * 0.55), 0) scale(1.25) rotate(var(--ash-rot, 25deg)); filter: brightness(1.5); }
+    100% { opacity: 0; transform: translate3d(calc(var(--ash-dx, 0px) * 1.2), var(--ash-dy, -85px), 0) scale(0.25) rotate(calc(var(--ash-rot, 45deg) * 1.5)); filter: brightness(0.9); }
+  }
+  .ash-particle {
+    position: fixed !important;
+    pointer-events: none !important;
+    z-index: 2147483647 !important;
+    border-radius: 50%;
+    background: #e6ecff;
+    box-shadow: 0 0 8px rgba(230, 236, 255, 0.9), 0 0 14px rgba(170, 185, 220, 0.6);
+    will-change: transform, opacity;
+    animation-name: ashFloatUp !important;
+    animation-timing-function: cubic-bezier(0.2, 0.85, 0.35, 1) !important;
+    animation-fill-mode: forwards !important;
+  }
+  .clear-effect-item {
+    position: fixed !important;
+    pointer-events: none !important;
+    z-index: 2147483647 !important;
+    user-select: none;
+    will-change: transform, opacity;
+    animation-fill-mode: forwards !important;
+  }
+  .clear-effect-item.mode-lightning {
+    color: #fff275;
+    text-shadow: 0 0 10px #4db8ff, 0 0 22px #ffeaa7, 0 0 32px #74b9ff;
+    animation-name: clearLightningFlash !important;
+    animation-timing-function: cubic-bezier(0.15, 0.9, 0.3, 1) !important;
+  }
+  .clear-effect-item.mode-hearts {
+    color: #ff6b8b;
+    text-shadow: 0 0 10px rgba(255, 107, 139, 0.85), 0 0 18px rgba(255, 159, 178, 0.6);
+    animation-name: clearHeartRise !important;
+    animation-timing-function: ease-out !important;
+  }
+  .clear-effect-item.mode-fire {
+    color: #ff9f1c;
+    text-shadow: 0 0 10px #ff5400, 0 0 20px #ffbd00, 0 0 28px #ff0054;
+    animation-name: clearFireSurge !important;
+    animation-timing-function: cubic-bezier(0.2, 0.85, 0.35, 1) !important;
+  }
+  .ash-ghost-text {
+    position: fixed !important;
+    pointer-events: none !important;
+    z-index: 2147483646 !important;
+    color: #ffffff;
+    text-shadow: 0 0 10px rgba(220, 230, 255, 0.9), 0 2px 6px rgba(0, 0, 0, 0.65);
+    font-family: Tahoma, Arial, sans-serif;
+    font-weight: bold;
+    white-space: nowrap;
+    will-change: transform, opacity;
+    animation: textDissolve 0.75s ease-out forwards !important;
+  }
+  @keyframes floatPulse {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(-4px) scale(1.02); }
+  }
+  @keyframes urgPulse {
+    0%, 100% { transform: scale(1); box-shadow: 0 0 18px #ff6b6b66; }
+    50% { transform: scale(1.04); box-shadow: 0 0 32px #ff4757cc; }
+  }
+  @keyframes cardEntrance {
+    0% { opacity: 0; transform: translateY(14px) scale(0.96); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes softGlow {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(139, 124, 255, 0); }
+    50% { box-shadow: 0 0 18px rgba(139, 124, 255, 0.35); }
+  }
+  @keyframes badgePop {
+    0% { opacity: 0; transform: scale(0.75); }
+    70% { transform: scale(1.06); }
+    100% { opacity: 1; transform: scale(1); }
+  }
+  .top, .panel { animation: cardEntrance .45s cubic-bezier(.2, .85, .25, 1); }
+  .entry {
+    background: var(--card-bg);
+    border: 1px solid #ffffff15;
+    border-radius: 15px;
+    padding: 12px;
+    transition: transform .2s ease, border-color .25s ease, box-shadow .25s ease;
+    animation: cardEntrance .4s ease backwards;
+  }
+  .entry:hover {
+    transform: translateY(-3px);
+    border-color: #8b7cff88;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+  }
+  .entry:focus-within {
+    transform: translateY(-3px) scale(1.01);
+    border-color: #4db8ff;
+    box-shadow: 0 0 18px rgba(77, 184, 255, 0.28);
+  }
+  .letter {
+    animation: floatPulse 3s ease-in-out infinite;
+    transition: box-shadow .3s ease, transform .2s ease;
+  }
+  button { animation: badgePop .3s ease; }
+  button:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28);
+  }
+  .player-badge {
+    transition: transform .2s ease, border-color .25s ease, background .25s ease;
+    animation: badgePop .28s ease;
+  }
+  .player-badge.typing-live {
+    border-color: #74b9ff;
+    background: #1e2d52;
+    animation: softGlow 1.5s infinite;
+  }
+  .standing-card {
+    animation: cardEntrance .4s ease backwards;
+    transition: transform .2s ease;
+  }
+  .standing-card:hover { transform: translateY(-3px); }
+
+  .room-chat-panel{padding:14px;background:rgba(16,25,45,.94);border:1px solid #ffffff24;border-radius:15px;box-shadow:0 8px 24px #0003;order:3;width:100%;box-sizing:border-box;margin:10px 0 0}
+  .room-chat-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px;color:#ffeaa7}
+  .room-chat-subtitle{font-size:12px;color:#aeb8d2;font-weight:400}
+  .room-chat-panel .ah-chat-log{height:150px}
+  .room-chat-compose{margin-top:9px}
+  .room-chat-compose input{min-width:0;flex:1;background:#0d1427;border:1px solid #ffffff2a;border-radius:9px;padding:10px;color:white}
+  @media(max-width:520px){.room-chat-panel{padding:10px}.room-chat-panel .ah-chat-log{height:130px}}
+  #atobis-hub-launcher{position:fixed;left:14px;bottom:16px;z-index:9998;border:1px solid #ffffff35;border-radius:999px;padding:12px 16px;background:linear-gradient(135deg,#7c5cff,#0984e3);color:white;font-weight:900;box-shadow:0 8px 28px #0008;cursor:pointer}
+  #atobis-hub{position:fixed;inset:0;z-index:9999;background:#050914eF;display:none;align-items:center;justify-content:center;padding:12px}
+  #atobis-hub.open{display:flex}
+  .ah-panel{width:min(920px,100%);max-height:92vh;overflow:auto;background:#111a30;color:#f4f6ff;border:1px solid #ffffff25;border-radius:20px;padding:16px;box-shadow:0 20px 70px #000b}
+  .ah-head{display:flex;justify-content:space-between;align-items:center;gap:10px;position:sticky;top:-16px;background:#111a30;padding:5px 0 12px;z-index:2}
+  .ah-head h2{margin:0;color:#ffeaa7;font-size:20px}.ah-close,.ah-btn{border:0;border-radius:10px;padding:9px 12px;color:#fff;background:#34446b;font-weight:700;cursor:pointer}.ah-btn.primary{background:linear-gradient(135deg,#7c5cff,#0984e3)}.ah-btn:disabled{opacity:.45;cursor:not-allowed}
+  .ah-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+  .ah-card{background:#1b2540;border:1px solid #ffffff18;border-radius:14px;padding:13px;min-width:0}.ah-card h3{margin:0 0 9px;color:#74b9ff;font-size:15px}.ah-muted{color:#aeb8d2;font-size:12px;line-height:1.6}.ah-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.ah-row input,.ah-card input,.ah-card select{min-width:0;flex:1;background:#0d1427;border:1px solid #ffffff2a;border-radius:9px;padding:9px;color:white}.ah-list{display:grid;gap:7px;margin-top:8px}.ah-item{background:#0d1427;border-radius:9px;padding:8px;font-size:13px;display:flex;justify-content:space-between;gap:8px}.ah-progress{height:8px;background:#0b1020;border-radius:99px;overflow:hidden;margin:8px 0}.ah-progress span{display:block;height:100%;background:linear-gradient(90deg,#55efc4,#74b9ff);width:0}.ah-tabs{display:flex;gap:7px;overflow:auto;margin-bottom:12px}.ah-tab{white-space:nowrap;border:1px solid #ffffff22;border-radius:99px;padding:8px 12px;background:#1b2540;color:#dce4ff;cursor:pointer}.ah-tab.active{background:#6554d9;border-color:#a99cff}.ah-chat-log{height:180px;overflow:auto;background:#0b1020;border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:6px}.ah-chat-msg{font-size:12px;overflow-wrap:anywhere}.ah-chat-msg b{color:#ffeaa7}.ah-chip{display:inline-block;padding:4px 8px;border-radius:99px;background:#34446b;font-size:11px;margin:2px}.ah-hidden{display:none!important}
+  @media(max-width:520px){.ah-panel{padding:12px}.ah-head h2{font-size:17px}#atobis-hub-launcher{left:8px;bottom:9px;padding:10px 12px}}
 </style>
 <body>
 
@@ -1469,7 +1339,7 @@
       <div class="coins-pill" id="coins-wallet-badge" title="عملات الفوز الأونلاين والقدرات">🪙 العملات: <span id="coins-balance-val">0</span></div>
     </div>
     <div class="drawer-item-row">
-      <button type="button" class="mini-pill-btn" id="drawer-switch-lan">📡 لعب جماعي (نفس الشبكة)</button>
+      <button type="button" class="mini-pill-btn" id="drawer-switch-lan">🌍 لعب جماعي أونلاين (أي نت)</button>
       <button type="button" class="mini-pill-btn" id="drawer-switch-solo">🤖 لعب فردي / ضد البوتات</button>
     </div>
   </div>
@@ -1566,25 +1436,21 @@
 
   <section class="panel">
 
-
-    <!-- التبديل بين وضع اللعب أونلاين من أي مكان ووضع اللعب الفردي/البوتات -->
     <div class="mode-switcher">
-      <button type="button" class="mode-tab active" id="tab-lan">📡 لعب جماعي أونلاين (أي شبكة)</button>
+      <button type="button" class="mode-tab active" id="tab-lan">🌍 لعب جماعي أونلاين (أي نت)</button>
       <button type="button" class="mode-tab" id="tab-solo">🤖 لعب فردي / ضد البوتات</button>
     </div>
 
-    <!-- قسم اللعب الجماعي على نفس الشبكة -->
     <div class="lan-box" id="lan-box">
       <div class="lan-header">
-        <span class="lan-title">📡 غرف الأونلاين العامة (من أي مكان)</span>
-        <span class="net-badge" id="net-status-badge">🔍 جاري فحص الشبكة...</span>
+        <span class="lan-title">🌍 غرف الأونلاين العامة (من أي مكان)</span>
+        <span class="net-badge" id="net-status-badge">🔍 جاري الاتصال بالسيرفر...</span>
       </div>
 
       <div class="config-warning" id="firebase-config-warning" style="display:none;">
         ⚠️ <strong>مطلوب خطوة واحدة لتفعيل الأونلاين:</strong> افتح الملف وألصق بيانات مشروعك من Firebase داخل <code>firebaseConfig</code> في الكود، ثم ارفع الملف أونلاين.
       </div>
 
-      <!-- شاشة إنشاء / الانضمام لغرفة -->
       <div id="lobby-controls">
         <div class="lan-form-row">
           <input id="player-name-input" placeholder="اكتب اسمك (مثلاً: محمد)" maxlength="18">
@@ -1596,14 +1462,13 @@
         </div>
 
         <div class="nearby-rooms">
-          <div class="nearby-rooms-title">🟢 الغرف المفتوحة حالياً أونلاين (أو ادخل مباشرة بكود الغرفة):</div>
+          <div class="nearby-rooms-title">🟢 الغرف المفتوحة حالياً أونلاين (أو ادخل مباشرة بكود الغرفة من أي نت):</div>
           <div class="room-chip-list" id="nearby-rooms-list">
-            <span style="font-size:12px;color:#aeb8d2;">لا توجد غرف مفتوحة حالياً على هذه الشبكة.</span>
+            <span style="font-size:12px;color:#aeb8d2;">لا توجد غرف مفتوحة حالياً. أنشئ غرفة وشارك الكود مع أصحابك من أي مكان!</span>
           </div>
         </div>
       </div>
 
-      <!-- لوحة الغرفة النشطة بعد الدخول -->
       <div class="active-room-panel" id="active-room-panel">
         <div class="room-info-top">
           <div>
@@ -1612,6 +1477,7 @@
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button type="button" class="secondary" id="copy-room-code-btn" style="padding:7px 12px;font-size:13px;">📋 نسخ الكود</button>
+            <button type="button" class="help" id="share-room-btn" style="padding:7px 12px;font-size:13px;">🔗 مشاركة الدعوة</button>
             <button type="button" class="reset-series-btn" id="leave-room-btn" style="padding:7px 12px;font-size:13px;">🚪 مغادرة الغرفة</button>
           </div>
         </div>
@@ -1620,7 +1486,6 @@
       </div>
     </div>
 
-    <!-- قسم إعداد المنافسة الفردية / البوتات -->
     <div class="setup-box" id="solo-setup-box" style="display:none;">
       <div class="setup-title">⚙️ إعدادات المنافسة والجولات</div>
       <div class="setup-controls">
@@ -1673,7 +1538,6 @@
         </div>
       </div>
 
-      <!-- شريط متابعة الجولات -->
       <div class="round-progress-bar" id="round-progress-bar">
         <div class="round-progress-top">
           <span id="round-indicator">📍 الجولة 1 من 10</span>
@@ -1691,13 +1555,11 @@
         <button type="button" class="react-btn" data-react="🔥" title="حماس">🔥</button>
         <button type="button" class="react-btn" data-react="😱" title="مفاجأة">😱</button>
       </div>
-    <!-- شات الغرفة: ظاهر مباشرة تحت أزرار الجولة وليس داخل مركز اللاعب -->
-    <div class="room-chat-panel" id="room-chat-panel">
-      <div class="room-chat-heading"><strong>💬 شات اللاعبين</strong><span class="room-chat-subtitle" id="ah-chat-state">اتصل بغرفة أونلاين لبدء المحادثة.</span></div>
-      <div class="ah-chat-log" id="ah-chat-log" aria-live="polite"></div>
-      <div class="ah-row room-chat-compose"><input id="ah-chat-input" maxlength="180" placeholder="اكتب رسالة للاعبين في الغرفة..."><button class="ah-btn primary" id="ah-chat-send" type="button">إرسال</button></div>
-    </div>
-
+      <div class="room-chat-panel" id="room-chat-panel">
+        <div class="room-chat-heading"><strong>💬 شات اللاعبين</strong><span class="room-chat-subtitle" id="ah-chat-state">اتصل بغرفة أونلاين لبدء المحادثة.</span></div>
+        <div class="ah-chat-log" id="ah-chat-log" aria-live="polite"></div>
+        <div class="ah-row room-chat-compose"><input id="ah-chat-input" maxlength="180" placeholder="اكتب رسالة للاعبين في الغرفة..."><button class="ah-btn primary" id="ah-chat-send" type="button">إرسال</button></div>
+      </div>
     </div>
 
     <div class="letterbox">
@@ -1800,7 +1662,6 @@
     <div class="countdown-banner" id="countdown-banner" aria-live="assertive"></div>
     <div id="status" aria-live="polite"></div>
 
-    <!-- ليدربورد أكثر 3 معهم فلوس في اللعبة -->
     <div class="top-coins-leaderboard" id="top-coins-leaderboard">
       <div class="top-coins-header">
         <span class="top-coins-title">🏆 ليدربورد أكثر 3 معهم فلوس في اللعبة</span>
@@ -1809,7 +1670,6 @@
       <div class="top-coins-list" id="top-coins-list"></div>
     </div>
 
-    <!-- متجر القدرات الخاصة (تُشترى بالعملات المكتسبة من الفوز الأونلاين) -->
     <div class="powers-shop-box" id="powers-shop-box">
       <div class="powers-shop-header">
         <span class="powers-shop-title">⚡ متجر القدرات الخاصة (تبقى معاك علطول)</span>
@@ -1826,7 +1686,6 @@
       <button class="reset-series-btn" id="reset-series" style="display:none;">🔄 إعادة البطولة من البداية</button>
     </div>
 
-    <!-- لوحات البوتات المنفصلة -->
     <div class="bots-section" id="bots-section">
       <div class="bots-header-bar">
         <h2>🤖 لوحات البوتات المنافسة</h2>
@@ -1835,7 +1694,6 @@
       <div class="bots-grid" id="bots-grid"></div>
     </div>
 
-    <!-- لوحة النتيجة النهائية وإعلان الفائز ومقارنة اللاعبين -->
     <div class="scoreboard" id="scoreboard">
       <div class="winner-banner" id="winner-banner">🏆 الفائز في الجولة</div>
       <div class="badges-row" id="badges-row"></div>
@@ -1845,28 +1703,21 @@
       </div>
     </div>
 
-    <!-- كل الألقاب والإعدادات في الأسفل بالكامل -->
     <div class="permanent-titles-box" id="permanent-titles-box" style="margin-top:20px;">
       <div class="permanent-titles-header">🏅 ألقابك الدائمة (اضغط لتجهيز لقب — يبقى معاك علطول)</div>
       <div class="permanent-titles-list" id="permanent-titles-list"></div>
     </div>
 
-    <!-- جميع الإعدادات موجودة الآن داخل قائمة الثلاث نقاط أعلى الشاشة -->
-
-    <div class="hint">في اللعب الجماعي: أي لاعب معه كود الغرفة أو يفتح اللعبة أونلاين يمكنه الانضمام من أي شبكة وفي أي مكان!</div>
+    <div class="hint">في اللعب الأونلاين: أي لاعب معه كود الغرفة يمكنه الانضمام من أي شبكة وفي أي مكان بمجرد وجود إنترنت!</div>
   </section>
 </main>
 
-<!-- مكتبات Firebase Realtime Database -->
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
   import {
     getDatabase, ref, set, get, update, remove, onValue, off, onDisconnect
   } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
-  // =========================================================================
-  // 1. ألصق هنا إعدادات مشروعك من Firebase Console (Project Settings -> Web App)
-  // =========================================================================
   const firebaseConfig = {
     apiKey: "AIzaSyD8oflMTjpo-aj54dQurDfX3BrSVSlHssM",
     authDomain: "atobis-game-f4f57.firebaseapp.com",
@@ -1888,14 +1739,13 @@
     document.getElementById('firebase-config-warning').style.display = 'block';
   }
 
-  // معرّف فريد لكل متصفح/موبايل
   let myPlayerId = localStorage.getItem('atobis_player_id');
   if (!myPlayerId) {
     myPlayerId = 'p_' + Math.random().toString(36).substring(2, 10);
     localStorage.setItem('atobis_player_id', myPlayerId);
   }
 
-  let currentNetworkKey = null;
+  let currentNetworkKey = 'global';
   let activeRoomCode = null;
   let roomListenerRef = null;
   let networkRoomsListenerRef = null;
@@ -1913,22 +1763,30 @@
   const forceRevealBtn = document.getElementById('force-reveal-btn');
   const onlineRoundBadge = document.getElementById('online-round-badge');
 
-  // تفعيل اللعب العالمي من أي شبكة وأي مكان عبر الغرف العامة أو كود الغرفة
   async function detectNetworkKey() {
     currentNetworkKey = 'global';
     if (!db) {
       netStatusBadge.textContent = '⚠️ غير متصل بقاعدة البيانات';
       return;
     }
-    netStatusBadge.textContent = '🌍 أونلاين مفتوح (من أي شبكة وأي مكان)';
+    netStatusBadge.textContent = navigator.onLine
+      ? '🌍 أونلاين مفتوح (من أي شبكة وأي مكان)'
+      : '📴 لا يوجد اتصال بالإنترنت حالياً';
     listenToSameNetworkRooms();
   }
+
+  window.addEventListener('online', () => {
+    if (db) netStatusBadge.textContent = '🌍 أونلاين مفتوح (من أي شبكة وأي مكان)';
+  });
+  window.addEventListener('offline', () => {
+    netStatusBadge.textContent = '📴 انقطع الإنترنت — تحقق من اتصالك';
+  });
 
   function listenToSameNetworkRooms() {
     if (!db) return;
     if (networkRoomsListenerRef) off(networkRoomsListenerRef);
 
-    networkRoomsListenerRef = ref(db, `globalRooms`);
+    networkRoomsListenerRef = ref(db, 'globalRooms');
     onValue(networkRoomsListenerRef, (snapshot) => {
       const rooms = snapshot.val();
       nearbyRoomsList.innerHTML = '';
@@ -1979,7 +1837,6 @@
     return localStorage.getItem('atobis_player_name') || ('لاعب_' + myPlayerId.slice(-3));
   }
 
-  // استرجاع الاسم المحفوظ إن وجد
   const savedName = localStorage.getItem('atobis_player_name');
   if (savedName) document.getElementById('player-name-input').value = savedName;
 
@@ -1988,37 +1845,38 @@
       alert('يرجى وضع بيانات Firebase في الكود أولاً لتفعيل اللعب الأونلاين.');
       return;
     }
-    if (!currentNetworkKey) await detectNetworkKey();
+    try {
+      const playerName = getPlayerName();
+      const code = generateRoomCode();
+      const firstLetter = window.atobisLetters[Math.floor(Math.random() * window.atobisLetters.length)];
 
-    const playerName = getPlayerName();
-    const code = generateRoomCode();
-    const firstLetter = window.atobisLetters[Math.floor(Math.random() * window.atobisLetters.length)];
-
-    const roomPath = `globalRooms/${code}`;
-    await set(ref(db, roomPath), {
-      hostId: myPlayerId,
-      letter: firstLetter,
-      round: 1,
-      status: 'playing',
-      eventFeed: `👑 أنشأ ${playerName} الغرفة وبدأ الجولة 1 بحرف "${firstLetter}"`,
-      reaction: null,
-      createdAt: Date.now(),
-      players: {
-        [myPlayerId]: {
-          name: playerName,
-          finished: false,
-          totalScore: 0,
-          roundScore: 0,
-          answers: {},
-          activePower: null,
-          usedPowers: {}
+      const roomPath = `globalRooms/${code}`;
+      await set(ref(db, roomPath), {
+        hostId: myPlayerId,
+        letter: firstLetter,
+        round: 1,
+        status: 'playing',
+        eventFeed: `👑 أنشأ ${playerName} الغرفة وبدأ الجولة 1 بحرف "${firstLetter}"`,
+        reaction: null,
+        createdAt: Date.now(),
+        players: {
+          [myPlayerId]: {
+            name: playerName,
+            finished: false,
+            totalScore: 0,
+            roundScore: 0,
+            answers: {},
+            activePower: null,
+            usedPowers: {}
+          }
         }
-      }
-    });
+      });
 
-    // حذف اللاعب تلقائياً عند إغلاق الصفحة
-    onDisconnect(ref(db, `${roomPath}/players/${myPlayerId}`)).remove();
-    enterRoomUI(code);
+      onDisconnect(ref(db, `${roomPath}/players/${myPlayerId}`)).remove();
+      enterRoomUI(code);
+    } catch (err) {
+      alert('تعذر إنشاء الغرفة الآن. تأكد من اتصالك بالإنترنت وحاول مرة أخرى.');
+    }
   }
 
   async function joinRoomByCode(rawCode) {
@@ -2031,34 +1889,37 @@
       alert('اكتب كود الغرفة أولاً.');
       return;
     }
-    if (!currentNetworkKey) await detectNetworkKey();
 
-    const roomPath = `globalRooms/${code}`;
-    const snap = await get(ref(db, roomPath));
+    try {
+      const roomPath = `globalRooms/${code}`;
+      const snap = await get(ref(db, roomPath));
 
-    if (!snap.exists()) {
-      alert('لم يتم العثور على هذه الغرفة! تأكد من كتابة كود الغرفة بشكل صحيح أو أن المنشئ لم يغادرها.');
-      return;
+      if (!snap.exists()) {
+        alert('لم يتم العثور على هذه الغرفة! تأكد من كتابة كود الغرفة بشكل صحيح أو أن المنشئ لم يغادرها.');
+        return;
+      }
+
+      const playerName = getPlayerName();
+      const existingPlayer = snap.val()?.players?.[myPlayerId];
+
+      await update(ref(db, `${roomPath}/players/${myPlayerId}`), {
+        name: playerName,
+        finished: false,
+        totalScore: existingPlayer?.totalScore || 0,
+        roundScore: 0,
+        answers: {},
+        activePower: null,
+        usedPowers: existingPlayer?.usedPowers || {}
+      });
+      await update(ref(db, roomPath), {
+        eventFeed: `🚪 انضم ${playerName} إلى الغرفة`
+      });
+
+      onDisconnect(ref(db, `${roomPath}/players/${myPlayerId}`)).remove();
+      enterRoomUI(code);
+    } catch (err) {
+      alert('تعذر الانضمام للغرفة الآن. تأكد من اتصالك بالإنترنت.');
     }
-
-    const playerName = getPlayerName();
-    const existingPlayer = snap.val()?.players?.[myPlayerId];
-
-    await update(ref(db, `${roomPath}/players/${myPlayerId}`), {
-      name: playerName,
-      finished: false,
-      totalScore: existingPlayer?.totalScore || 0,
-      roundScore: 0,
-      answers: {},
-      activePower: null,
-      usedPowers: existingPlayer?.usedPowers || {}
-    });
-    await update(ref(db, roomPath), {
-      eventFeed: `🚪 انضم ${playerName} إلى الغرفة`
-    });
-
-    onDisconnect(ref(db, `${roomPath}/players/${myPlayerId}`)).remove();
-    enterRoomUI(code);
   }
 
   function enterRoomUI(code) {
@@ -2089,7 +1950,7 @@
       off(roomListenerRef);
       roomListenerRef = null;
     }
-    if (!alreadyDeleted && db && currentNetworkKey && activeRoomCode) {
+    if (!alreadyDeleted && db && activeRoomCode) {
       const roomPath = `globalRooms/${activeRoomCode}`;
       await remove(ref(db, `${roomPath}/players/${myPlayerId}`));
       const remaining = await get(ref(db, `${roomPath}/players`));
@@ -2114,7 +1975,7 @@
     const me = playersObj[myPlayerId];
 
     roomRoleHintEl.textContent = isHost
-      ? '👑 أنت منشئ الغرفة (تتحكم في تغيير الحرف وبدء الجولة التالية)'
+      ? '👑 أنت منشئ الغرفة (تتحكم في تغيير الحرف وبدء الجولة التالية من أي مكان)'
       : '🎮 أنت لاعب في الغرفة (اكتب إجاباتك واضغط "أتوبيس كومبليت" عند الانتهاء)';
 
     if (room.eventFeed) {
@@ -2128,7 +1989,6 @@
     }
     window.syncOnlinePowerState?.(me);
 
-    // تحديث قائمة اللاعبين المتصلين وحالتهم (من أنهى ومن يكتب الآن)
     playersRosterEl.innerHTML = '';
     playerEntries.forEach(([pid, p]) => {
       const isTypingNow = room.status === 'playing' && !p.finished && Boolean(p.typing);
@@ -2144,7 +2004,6 @@
 
     onlineRoundBadge.textContent = `(جولة ${room.round || 1})`;
 
-    // إذا بدأت جولة جديدة أو تغيّر الحرف
     if (room.round !== lastSyncedRound || (room.status === 'playing' && lastSyncedStatus === 'revealed')) {
       lastSyncedRound = room.round;
       lastSyncedLetter = room.letter;
@@ -2175,7 +2034,6 @@
       const busStartedAt = Number(room.busStartedAt || 0);
 
       if (someoneTriggeredBus && busStartedAt > 0) {
-        // العد التنازلي 10 ثوانٍ أولاً والكتابة متاحة للجميع حتى انتهاء الـ 10 ثوانٍ، ثم تتوقف الكتابة وتظهر النتائج
         const myFinished = Boolean(me?.finished);
         finishBtn.disabled = myFinished;
         clearBtn.disabled = myFinished;
@@ -2249,13 +2107,11 @@
           clearInterval(busCountdownInterval);
           busCountdownInterval = null;
         }
-        // قفل الخانات محلياً فور وصول العد التنازلي إلى صفر لدى كل لاعب.
         window.setInputsDisabled(true);
         document.getElementById('finish-round').disabled = true;
         document.getElementById('clear').disabled = true;
 
-        // حفظ أحدث إجابات مكتوبة لأي لاعب لم يضغط بعد قبل حساب النتيجة
-        if (db && currentNetworkKey && activeRoomCode) {
+        if (db && activeRoomCode) {
           const roomPath = `globalRooms/${activeRoomCode}`;
           const snap = await get(ref(db, roomPath));
           if (snap.exists() && snap.val().status === 'playing') {
@@ -2270,7 +2126,6 @@
             });
 
             if (isHost) {
-              // مهلة قصيرة (650ms) ليصل تحديث إجابات باقي اللاعبين إلى Firebase قبل احتساب النقاط
               await new Promise(res => setTimeout(res, 650));
               const freshSnap = await get(ref(db, roomPath));
               if (freshSnap.exists() && freshSnap.val().status === 'playing') {
@@ -2293,8 +2148,7 @@
   }
 
   async function submitMyOnlineAnswers() {
-    if (!db || !currentNetworkKey || !activeRoomCode) return;
-    // التحقق من أن اللاعب ملأ كل الخانات الست قبل الضغط على "أتوبيس كومبليت"
+    if (!db || !activeRoomCode) return;
     const missingLabels = [];
     const myAnswers = {};
     window.atobisIds.forEach(cat => {
@@ -2319,7 +2173,6 @@
       [`players/${myPlayerId}/typing`]: false
     };
 
-    // إذا لم يضغط أحد من قبل على أتوبيس كومبليت في هذه الجولة، يبدأ العد التنازلي 10 ثواني للجميع
     if (!roomData.busCompletedBy) {
       updates['busCompletedBy'] = myPlayerId;
       updates['busCompletedByName'] = getPlayerName();
@@ -2331,7 +2184,7 @@
   }
 
   async function revealOnlineRoundResults(room) {
-    if (!db || !currentNetworkKey || !activeRoomCode) return;
+    if (!db || !activeRoomCode) return;
     const currentLetter = room.letter;
     const playersObj = room.players || {};
     const playerIds = Object.keys(playersObj);
@@ -2346,7 +2199,6 @@
     const isHard = window.isHardLetter?.(currentLetter);
     const hardBonusPerCat = isHard ? 3 : 0;
 
-    // حساب النقاط لكل فئة بمقارنة إجابات جميع اللاعبين والتحقق من مطابقة الفئة
     window.atobisIds.forEach((cat, catIdx) => {
       const freq = {};
       const validityMap = {};
@@ -2379,7 +2231,6 @@
       });
     });
 
-    // تطبيق قدرة "تجميد منافس" (-10 نقاط للمنافس) وقدرة "درع الحماية"
     playerIds.forEach(pid => {
       if (playersObj[pid].activePower === 'freeze_rival') {
         playerIds.forEach(otherId => {
@@ -2391,7 +2242,6 @@
     });
 
     const maxPts = Math.max(...playerIds.map(pid => roundScores[pid]));
-    const winnersCount = playerIds.filter(pid => roundScores[pid] === maxPts).length;
 
     const updates = {};
     updates['status'] = 'revealed';
@@ -2424,7 +2274,6 @@
 
     if (entries.length === 0) return;
 
-    // عرض النقاط تحت خانات اللاعب الحالي (مع قراءة الخانة المكتوبة محلياً إن تأخر تزامنها)
     const me = entries.find(e => e.id === myPlayerId);
     if (me) {
       window.atobisIds.forEach(cat => {
@@ -2485,7 +2334,6 @@
       standingsGrid.appendChild(card);
     });
 
-    // جدول مقارنة إجابات جميع اللاعبين
     const historyWrap = document.getElementById('history-wrap');
     const historyTable = document.getElementById('history-table');
     historyWrap.style.display = 'block';
@@ -2512,8 +2360,6 @@
 
     historyTable.innerHTML = thead + tbody + tfoot;
 
-
-
     const myEntry = entries.find(e => e.id === myPlayerId);
     const myCoinsReward = Number(playersObj[myPlayerId]?.earnedCoins || 0);
     if (myCoinsReward > 0 && window._lastRewardedRound !== room.round) {
@@ -2535,7 +2381,7 @@
   }
 
   async function hostChangeOnlineLetter() {
-    if (!db || !currentNetworkKey || !activeRoomCode) return;
+    if (!db || !activeRoomCode) return;
     const nextL = window.atobisLetters[Math.floor(Math.random() * window.atobisLetters.length)];
     await update(ref(db, `globalRooms/${activeRoomCode}`), {
       letter: nextL,
@@ -2544,7 +2390,7 @@
   }
 
   async function hostStartNextOnlineRound() {
-    if (!db || !currentNetworkKey || !activeRoomCode) return;
+    if (!db || !activeRoomCode) return;
     const roomRef = ref(db, `globalRooms/${activeRoomCode}`);
     const snap = await get(roomRef);
     const room = snap.val();
@@ -2576,7 +2422,6 @@
     await update(roomRef, updates);
   }
 
-  // ربط أزرار الأونلاين
   document.getElementById('create-room-btn').onclick = createOnlineRoom;
   document.getElementById('join-room-btn').onclick = () => {
     joinRoomByCode(document.getElementById('join-code-input').value);
@@ -2585,14 +2430,25 @@
   document.getElementById('copy-room-code-btn').onclick = () => {
     if (!activeRoomCode) return;
     navigator.clipboard?.writeText(activeRoomCode);
-    document.getElementById('status').textContent = `📋 تم نسخ كود الغرفة (${activeRoomCode})! شاركه مع أصدقائك على نفس الواي فاي.`;
+    document.getElementById('status').textContent = `📋 تم نسخ كود الغرفة (${activeRoomCode})! ابعته لأي حد من أي مكان.`;
+  };
+  document.getElementById('share-room-btn').onclick = async () => {
+    if (!activeRoomCode) return;
+    const inviteMsg = `تعالى نلعب أتوبيس كومبليت أونلاين! كود الغرفة: ${activeRoomCode}`;
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: 'اتوبيس كوبليت', text: inviteMsg });
+        return;
+      } catch (e) {}
+    }
+    navigator.clipboard?.writeText(inviteMsg);
+    document.getElementById('status').textContent = `🔗 تم نسخ رسالة الدعوة وكود الغرفة (${activeRoomCode})!`;
   };
   forceRevealBtn.onclick = async () => {
     const snap = await get(ref(db, `globalRooms/${activeRoomCode}`));
     if (snap.exists()) revealOnlineRoundResults(snap.val());
   };
 
-  // تصدير الدوال ليتفاعل معها كود اللعبة الأساسي
   window.onlineManager = {
     isActive: () => window.currentPlayMode === 'lan' && Boolean(activeRoomCode),
     submitAnswers: submitMyOnlineAnswers,
@@ -2601,16 +2457,17 @@
     getRoomCode: () => activeRoomCode,
     getPlayerName: () => getPlayerName(),
     sendChat: async (message) => {
-      if (!db || !currentNetworkKey || !activeRoomCode || !myPlayerId) throw new Error('انضم لغرفة أونلاين أولاً');
-      const chatRef = ref(db, `globalRooms/${activeRoomCode}/chat`);
+      if (!db || !activeRoomCode || !myPlayerId) throw new Error('انضم لغرفة أونلاين أولاً');
       const key = `m_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
       await set(ref(db, `globalRooms/${activeRoomCode}/chat/${key}`), {
-        text: String(message).slice(0, 180), senderId: myPlayerId,
-        senderName: getPlayerName(), ts: Date.now()
+        text: String(message).slice(0, 180),
+        senderId: myPlayerId,
+        senderName: getPlayerName(),
+        ts: Date.now()
       });
     },
     listenChat: (callback) => {
-      if (!db || !currentNetworkKey || !activeRoomCode) return () => {};
+      if (!db || !activeRoomCode) return () => {};
       const chatRef = ref(db, `globalRooms/${activeRoomCode}/chat`);
       const unsubscribe = onValue(chatRef, snap => {
         const items = Object.entries(snap.val() || {}).map(([id, value]) => ({ id, ...value }))
@@ -2620,7 +2477,7 @@
       return () => unsubscribe();
     },
     broadcastEvent: async (event) => {
-      if (!db || !currentNetworkKey || !activeRoomCode) return false;
+      if (!db || !activeRoomCode) return false;
       await update(ref(db, `globalRooms/${activeRoomCode}`), {
         eventFeed: `🎡 ${getPlayerName()}: ${String(event).slice(0, 100)}`,
         randomEvent: { text: String(event).slice(0, 100), ts: Date.now(), by: myPlayerId }
@@ -2630,7 +2487,7 @@
   };
 
   window.setPlayerTypingState = async (isTyping) => {
-    if (!db || !currentNetworkKey || !activeRoomCode || !myPlayerId) return;
+    if (!db || !activeRoomCode || !myPlayerId) return;
     try {
       await update(ref(db, `globalRooms/${activeRoomCode}/players/${myPlayerId}`), {
         typing: Boolean(isTyping)
@@ -2639,7 +2496,7 @@
   };
 
   window.syncMyLiveAnswersNow = async () => {
-    if (!db || !currentNetworkKey || !activeRoomCode || !myPlayerId) return;
+    if (!db || !activeRoomCode || !myPlayerId) return;
     try {
       const liveAnswers = {};
       window.atobisIds.forEach(cat => {
@@ -2662,7 +2519,7 @@
   };
 
   window.sendOnlineReaction = async (emoji) => {
-    if (!db || !currentNetworkKey || !activeRoomCode) return;
+    if (!db || !activeRoomCode) return;
     const senderName = getPlayerName();
     await update(ref(db, `globalRooms/${activeRoomCode}`), {
       reaction: { emoji, senderId: myPlayerId, senderName, ts: Date.now() },
@@ -2671,7 +2528,7 @@
   };
 
   window.activateOnlinePower = async (powerId) => {
-    if (!db || !currentNetworkKey || !activeRoomCode) return false;
+    if (!db || !activeRoomCode) return false;
     const roomPath = `globalRooms/${activeRoomCode}`;
     const snap = await get(ref(db, `${roomPath}/players/${myPlayerId}`));
     const pData = snap.val() || {};
@@ -2696,2187 +2553,34 @@ const letters = [...'ابتثجحخدذرزسشصضطظعغفقكلمنهوي'];
 window.atobisLetters = letters;
 
 const words = {
-  "ا": [
-    [
-      "أحمد",
-      "أشرف",
-      "إبراهيم",
-      "أمير",
-      "أيمن",
-      "أكرم",
-      "أسامة",
-      "أنس",
-      "إسلام",
-      "أدهم",
-      "أمين",
-      "أنور",
-      "أوس",
-      "أبي",
-      "إلياس",
-      "آدم",
-      "أيهم",
-      "أصيل",
-      "إياد",
-      "أكمل"
-    ],
-    [
-      "أمل",
-      "إيمان",
-      "أسماء",
-      "آية",
-      "أروى",
-      "أميرة",
-      "أحلام",
-      "أريج",
-      "إسراء",
-      "آلاء",
-      "أماني",
-      "أفنان",
-      "أثير",
-      "إلهام",
-      "أنغام",
-      "أصالة",
-      "ألين",
-      "أميما",
-      "إخلاص",
-      "أغاريد"
-    ],
-    [
-      "إبريق",
-      "أريكة",
-      "إبرة",
-      "أرجوحة",
-      "أسورة",
-      "ألبوم",
-      "أرجون",
-      "أقراط",
-      "أنتيكة",
-      "أستوديو",
-      "أسانسير",
-      "أنبوب",
-      "إطار",
-      "أجندة",
-      "أثاث",
-      "أورج",
-      "أكواب",
-      "أشرعة"
-    ],
-    [
-      "أسد",
-      "أرنب",
-      "أخطبوط",
-      "إوزة",
-      "أفعى",
-      "أيل",
-      "إبل",
-      "إغوانا",
-      "ألبكة",
-      "أرنب بري",
-      "أنقليس",
-      "أبوسوم",
-      "إنسان الغاب",
-      "أبو سيف",
-      "أبو قردان",
-      "إمبراطور"
-    ],
-    [
-      "أناناس",
-      "أفوكادو",
-      "أرز",
-      "إجاص",
-      "أقحوان",
-      "أوركيد",
-      "أثل",
-      "أملج",
-      "أراك",
-      "أذريون",
-      "أقحوانة",
-      "ألوفيرا",
-      "أرز بري",
-      "أرز بسمتي",
-      "أسبستوس",
-      "أعشاب"
-    ],
-    [
-      "أرز بلبن",
-      "أومليت",
-      "إندومي",
-      "أجنحة دجاج",
-      "أرز معمر",
-      "أيس كريم",
-      "إسكالوب",
-      "أرز بالخلطة",
-      "أرز صيادية",
-      "أرز مقلي",
-      "إفطار",
-      "أرز بالشعرية",
-      "أم علي"
-    ],
-    [
-      "إمارات",
-      "إسبانيا",
-      "إيطاليا",
-      "ألمانيا",
-      "أستراليا",
-      "أوكرانيا",
-      "أوغندا",
-      "ألبانيا",
-      "أندورا",
-      "أنجولا",
-      "أوروغواي",
-      "أوزبكستان",
-      "إندونيسيا",
-      "أرمينيا",
-      "إثيوبيا"
-    ]
-  ],
-  "ب": [
-    [
-      "باسم",
-      "بدر",
-      "بلال",
-      "بهاء",
-      "باهر",
-      "بسام",
-      "بشير",
-      "براء",
-      "بركات",
-      "بكري",
-      "بدوي",
-      "بليغ",
-      "بهجت",
-      "بشار",
-      "بادي",
-      "براق",
-      "برهان",
-      "بسيم"
-    ],
-    [
-      "بسمة",
-      "بثينة",
-      "بدور",
-      "بسنت",
-      "بهيرة",
-      "بتول",
-      "بنان",
-      "بشرى",
-      "بديعة",
-      "بريق",
-      "بهاء",
-      "بدرية",
-      "بهية",
-      "بلقيس",
-      "بيلسان",
-      "بوران"
-    ],
-    [
-      "باب",
-      "برواز",
-      "بطانية",
-      "بالونة",
-      "برميل",
-      "بوصلة",
-      "بندقية",
-      "بطاقة",
-      "بوق",
-      "براد",
-      "بلاط",
-      "بندول",
-      "بخور",
-      "برج",
-      "بوابة",
-      "بنطال",
-      "بطارية",
-      "بانيو"
-    ],
-    [
-      "بطة",
-      "بقرة",
-      "ببغاء",
-      "بومة",
-      "باندا",
-      "بلبل",
-      "بطريق",
-      "بغل",
-      "برغوث",
-      "بجع",
-      "ببغاء المكاو",
-      "بقر وحشي",
-      "بومة الثلج",
-      "بونوبو",
-      "برص",
-      "بوم"
-    ],
-    [
-      "بقدونس",
-      "بصل",
-      "بطاطس",
-      "باذنجان",
-      "برتقال",
-      "بطيخ",
-      "بامية",
-      "برقوق",
-      "بندق",
-      "بن",
-      "بلح",
-      "بنجر",
-      "بربري",
-      "بامبو",
-      "بصل أخضر",
-      "بطاطا"
-    ],
-    [
-      "بيتزا",
-      "برجر",
-      "بسبوسة",
-      "بليلة",
-      "بامية",
-      "بقلاوة",
-      "برياني",
-      "بطاطس محمرة",
-      "بطاطس مهروسة",
-      "بفتيك",
-      "بسطرمة",
-      "بشاميل",
-      "بلح الشام",
-      "بسكويت"
-    ],
-    [
-      "بلجيكا",
-      "بلغاريا",
-      "بولندا",
-      "بيرو",
-      "بنغلاديش",
-      "بنين",
-      "بوتان",
-      "بوتسوانا",
-      "بوركينا فاسو",
-      "بوروندي",
-      "بليز",
-      "بيلاروس"
-    ]
-  ],
-  "ت": [
-    [
-      "تامر",
-      "توفيق",
-      "تيم",
-      "تحسين",
-      "تقي",
-      "تيسير",
-      "تمام",
-      "تليد",
-      "تاج الدين",
-      "تغلب",
-      "تسنيم",
-      "تميم",
-      "تورج"
-    ],
-    [
-      "تقى",
-      "تهاني",
-      "تسنيم",
-      "تغريد",
-      "تمارا",
-      "تالا",
-      "تيماء",
-      "تولين",
-      "ترنيم",
-      "تبارك",
-      "تالة",
-      "تيسير",
-      "تليد"
-    ],
-    [
-      "تاج",
-      "تلفاز",
-      "تليفون",
-      "تسريحة",
-      "ترمومتر",
-      "تمثال",
-      "ترس",
-      "تذكرة",
-      "تلسكوب",
-      "تابوت",
-      "توربين",
-      "تخت",
-      "تلفريك",
-      "تنجستين"
-    ],
-    [
-      "تمساح",
-      "تيس",
-      "تونة",
-      "ترسة",
-      "تنين",
-      "تدرج",
-      "تيتان",
-      "تارانتولا",
-      "تعلب",
-      "تيمور"
-    ],
-    [
-      "تين",
-      "تفاح",
-      "تمر",
-      "توت",
-      "ترمس",
-      "تبغ",
-      "تبلدي",
-      "تين شوكي",
-      "توت بري",
-      "توت أزرق",
-      "توت أحمر",
-      "تفاح أخضر",
-      "ترياق"
-    ],
-    [
-      "تمر هندي",
-      "تورتة",
-      "تبولة",
-      "توست",
-      "تونة",
-      "تراميسو",
-      "تاكو",
-      "تيراميسو",
-      "تورتيلا",
-      "تقلية",
-      "ترمس مملح",
-      "تشكيلة مقبلات"
-    ],
-    [
-      "تونس",
-      "تركيا",
-      "تنزانيا",
-      "تايلاند",
-      "تركمانستان",
-      "توغو",
-      "ترينيداد وتوباغو",
-      "تشيلي",
-      "تشاد",
-      "توفالو"
-    ]
-  ],
-  "ث": [
-    [
-      "ثابت",
-      "ثروت",
-      "ثائر",
-      "ثامر",
-      "ثنيان",
-      "ثاقب",
-      "ثواب",
-      "ثمين",
-      "ثعلبة"
-    ],
-    [
-      "ثناء",
-      "ثريا",
-      "ثواب",
-      "ثمراء",
-      "ثراء",
-      "ثبات",
-      "ثمرة"
-    ],
-    [
-      "ثلاجة",
-      "ثوب",
-      "ثريا",
-      "ثقاب",
-      "ثقالة",
-      "ثكنة",
-      "ثقب",
-      "ثوب تقليدي"
-    ],
-    [
-      "ثعلب",
-      "ثعبان",
-      "ثور",
-      "ثيتل",
-      "ثبج",
-      "ثعلب الصحراء",
-      "ثعبان البحر"
-    ],
-    [
-      "ثوم",
-      "ثيل",
-      "ثفاء",
-      "ثمام",
-      "ثوم معمر",
-      "ثمر العليق"
-    ],
-    [
-      "ثريد",
-      "ثومية",
-      "ثرب",
-      "ثريا حلوى",
-      "ثوم مشوي",
-      "ثريد لحم"
-    ],
-    [
-      "ثقافة ثيمبو",
-      "ثوماس",
-      "ثوميه"
-    ]
-  ],
-  "ج": [
-    [
-      "جمال",
-      "جاسم",
-      "جلال",
-      "جابر",
-      "جواد",
-      "جميل",
-      "جسار",
-      "جهاد",
-      "جعفر",
-      "جراح",
-      "جذوة",
-      "جرير",
-      "جلمود"
-    ],
-    [
-      "جميلة",
-      "جهاد",
-      "جيهان",
-      "جوري",
-      "جنة",
-      "جمانة",
-      "جنى",
-      "جود",
-      "جواهر",
-      "جاسمين",
-      "جنان",
-      "جولي",
-      "جيداء",
-      "جويرية"
-    ],
-    [
-      "جرس",
-      "جدار",
-      "جسر",
-      "جريدة",
-      "جوانتي",
-      "جراب",
-      "جرار",
-      "جهاز",
-      "جذع",
-      "جناح",
-      "جفنة",
-      "جراب نظارة",
-      "جهاز تحكم"
-    ],
-    [
-      "جمل",
-      "جاموس",
-      "جرو",
-      "جراد",
-      "جرذ",
-      "جندب",
-      "جاكوار",
-      "جمل وحشي",
-      "جدي",
-      "جرو صغير",
-      "جعران"
-    ],
-    [
-      "جرجير",
-      "جزر",
-      "جوافة",
-      "جوز هند",
-      "جلجلان",
-      "جلبان",
-      "جميز",
-      "جوز",
-      "جنزبيل",
-      "جزر أبيض"
-    ],
-    [
-      "جبنة",
-      "جلاش",
-      "جمبري",
-      "جيلي",
-      "جريش",
-      "جوزية",
-      "جاطو",
-      "جبنة رومي",
-      "جبنة بيضاء",
-      "جمبري مقلي",
-      "جلاش باللحمة",
-      "جلاش حلو"
-    ],
-    [
-      "جيبوتي",
-      "جورجيا",
-      "جامايكا",
-      "جزر القمر",
-      "جزر المالديف"
-    ]
-  ],
-  "ح": [
-    [
-      "حسن",
-      "حسين",
-      "حازم",
-      "حمدي",
-      "حاتم",
-      "حسام",
-      "حامد",
-      "حليم",
-      "حبيب",
-      "حافظ",
-      "حنظلة",
-      "حسان",
-      "حذيفة",
-      "حكيم",
-      "حلمي"
-    ],
-    [
-      "حنان",
-      "حبيبة",
-      "حور",
-      "حليمة",
-      "حسناء",
-      "حلا",
-      "حفصة",
-      "حياة",
-      "حكمت",
-      "حسنية",
-      "حورية",
-      "حمدة",
-      "حنين"
-    ],
-    [
-      "حقيبة",
-      "حائط",
-      "حذاء",
-      "حبل",
-      "حاسوب",
-      "حزام",
-      "حجر",
-      "حوض",
-      "حلة",
-      "حافظة",
-      "حشوة",
-      "حقيبة ظهر",
-      "حلق"
-    ],
-    [
-      "حصان",
-      "حمار",
-      "حمامة",
-      "حوت",
-      "حرباء",
-      "حلزون",
-      "حدأة",
-      "حمار وحشي",
-      "حوت أزرق",
-      "حجل",
-      "حبار",
-      "حشرة"
-    ],
-    [
-      "حنظل",
-      "حلبة",
-      "حمص",
-      "حناء",
-      "حبق",
-      "حميض",
-      "حور",
-      "حشيشة الليمون",
-      "حمص الشام"
-    ],
-    [
-      "حلوى",
-      "حواوشي",
-      "حمام محشي",
-      "حلاوة",
-      "حساء",
-      "حمص بالطحينة",
-      "حلاوة طحينية",
-      "حواوشي إسكندراني",
-      "حساء عدس",
-      "حساء دجاج"
-    ],
-    [
-      "حبشة",
-      "حجاز",
-      "حضرموت"
-    ]
-  ],
-  "خ": [
-    [
-      "خالد",
-      "خليل",
-      "خطاب",
-      "خيري",
-      "خلف",
-      "خضر",
-      "خزيمة",
-      "خاشع",
-      "خالدون",
-      "خليفة",
-      "خفاجي"
-    ],
-    [
-      "خلود",
-      "خديجة",
-      "خولة",
-      "ختام",
-      "خنساء",
-      "خيرية",
-      "خزامى"
-    ],
-    [
-      "خاتم",
-      "خزانة",
-      "خيمة",
-      "خيط",
-      "خشب",
-      "خوذة",
-      "خنجر",
-      "خرطوم",
-      "خزنة",
-      "خزان مياه",
-      "خاتم ذهب"
-    ],
-    [
-      "خروف",
-      "خنزير",
-      "خفاش",
-      "خنفساء",
-      "خلد",
-      "خطاف",
-      "خروف البحر",
-      "خفاش الفاكهة"
-    ],
-    [
-      "خس",
-      "خيار",
-      "خوخ",
-      "خرشوف",
-      "خردل",
-      "خيزران",
-      "خروب",
-      "خزامى",
-      "خيار البحر"
-    ],
-    [
-      "خبز",
-      "خبيزة",
-      "خوشاف",
-      "خروف مشوي",
-      "خشاف",
-      "خليط كيك",
-      "خبز بلدي",
-      "خبز محمص",
-      "خضار سوتيه"
-    ],
-    [
-      "خليج عدن",
-      "خراسان",
-      "خوارزم"
-    ]
-  ],
-  "د": [
-    [
-      "داود",
-      "دانيال",
-      "دسوقي",
-      "درغام",
-      "درويش",
-      "دياب",
-      "دريد",
-      "داني",
-      "دلامة",
-      "دالي"
-    ],
-    [
-      "داليا",
-      "دعاء",
-      "دينا",
-      "دنيا",
-      "دارين",
-      "ديمة",
-      "دلال",
-      "درة",
-      "دانية",
-      "دليلة"
-    ],
-    [
-      "درج",
-      "دولاب",
-      "دبوس",
-      "دفتر",
-      "دراجة",
-      "درع",
-      "دلو",
-      "دباسة",
-      "دواسة",
-      "ديكور",
-      "دبلة"
-    ],
-    [
-      "دب",
-      "ديك",
-      "دجاجة",
-      "دلفين",
-      "دودة",
-      "دبور",
-      "ديناصور",
-      "دب قطبي",
-      "دب بني",
-      "ديك رومي",
-      "دجاج"
-    ],
-    [
-      "دوار الشمس",
-      "دراق",
-      "دوم",
-      "دخن",
-      "دفلى",
-      "دردار",
-      "دباء",
-      "دراج"
-    ],
-    [
-      "دجاج",
-      "دونات",
-      "دولمة",
-      "دقة",
-      "دجاج مشوي",
-      "دبس",
-      "دجاج مقلي",
-      "دجاج بالكاري",
-      "دونات بالشوكولاتة"
-    ],
-    [
-      "دومينيكا"
-    ]
-  ],
-  "ذ": [
-    [
-      "ذياب",
-      "ذاكر",
-      "ذكي",
-      "ذو الفقار",
-      "ذيب",
-      "ذمار",
-      "ذؤابة",
-      "ذو النون"
-    ],
-    [
-      "ذكرى",
-      "ذهبية",
-      "ذات",
-      "ذكريات",
-      "ذلفاء",
-      "ذروة",
-      "ذكية"
-    ],
-    [
-      "ذهب",
-      "ذراع",
-      "ذخيرة",
-      "ذيل",
-      "ذؤابة",
-      "ذراع آلي"
-    ],
-    [
-      "ذئب",
-      "ذبابة",
-      "ذعلوق",
-      "ذباب",
-      "ذئب رمادي",
-      "ذئب قطبي"
-    ],
-    [
-      "ذرة",
-      "ذقن الشايب",
-      "ذان",
-      "ذلب",
-      "ذرة صفراء",
-      "ذرة بيضاء"
-    ],
-    [
-      "ذرة مشوية",
-      "ذرة مسلوقة",
-      "ذرة حلوة",
-      "ذرة بالزبدة",
-      "ذرة بالملح"
-    ],
-    [
-      "ذمار",
-      "ذو قار"
-    ]
-  ],
-  "ر": [
-    [
-      "رامي",
-      "رائد",
-      "رشيد",
-      "رضا",
-      "رمضان",
-      "ربيع",
-      "راغب",
-      "رؤوف",
-      "رأفت",
-      "رفعت",
-      "رياض",
-      "رشدي",
-      "رعد",
-      "ركان"
-    ],
-    [
-      "ريم",
-      "رنا",
-      "رانيا",
-      "رحمة",
-      "روان",
-      "رغد",
-      "رشا",
-      "رقية",
-      "رباب",
-      "ريناد",
-      "رندة",
-      "روضة",
-      "رؤى"
-    ],
-    [
-      "راديو",
-      "رف",
-      "رمح",
-      "رسالة",
-      "ريشة",
-      "رباط",
-      "رمل",
-      "رسيفر",
-      "ريموت",
-      "رشاش",
-      "ركيزة"
-    ],
-    [
-      "راكون",
-      "رنة",
-      "روبيان",
-      "رخ",
-      "ريم",
-      "رق",
-      "راي",
-      "رنجة"
-    ],
-    [
-      "ريحان",
-      "رمان",
-      "رطب",
-      "رجلة",
-      "رزماري",
-      "رند",
-      "راوند",
-      "ريحان حلو"
-    ],
-    [
-      "رز",
-      "رقاق",
-      "رنجة",
-      "ريش مشوية",
-      "رواني",
-      "رز بسمتي",
-      "رقاق باللحمة",
-      "رز باللبن",
-      "رز معمر"
-    ],
-    [
-      "روسيا",
-      "رومانيا",
-      "رواندا",
-      "روسيا البيضاء"
-    ]
-  ],
-  "ز": [
-    [
-      "زياد",
-      "زكريا",
-      "زيد",
-      "زاهر",
-      "زين",
-      "زهير",
-      "زكي",
-      "زغلول",
-      "زمزم",
-      "زينة",
-      "زاهي"
-    ],
-    [
-      "زينب",
-      "زهرة",
-      "زمزم",
-      "زينة",
-      "زيزي",
-      "زليخة",
-      "زهراء",
-      "زمردة"
-    ],
-    [
-      "زجاج",
-      "زر",
-      "زورق",
-      "زلاجة",
-      "زبدية",
-      "زمزمية",
-      "زهر",
-      "زجاجة",
-      "زينة",
-      "زرقة"
-    ],
-    [
-      "زرافة",
-      "زرزور",
-      "زنبور",
-      "زاحف",
-      "زقزاق",
-      "زرافة صغيرة"
-    ],
-    [
-      "زعتر",
-      "زيتون",
-      "زنجبيل",
-      "زنبق",
-      "زعفران",
-      "زيزفون",
-      "زيتون أسود",
-      "زيتون أخضر"
-    ],
-    [
-      "زلابية",
-      "زبادي",
-      "زنجر",
-      "زربيان",
-      "زبدة",
-      "زيتون مخلل",
-      "زبادي بالفاكهة",
-      "زنجر دجاج"
-    ],
-    [
-      "زامبيا",
-      "زيمبابوي"
-    ]
-  ],
-  "س": [
-    [
-      "سامي",
-      "سعيد",
-      "سيف",
-      "سليمان",
-      "سمير",
-      "سالم",
-      "سراج",
-      "سعد",
-      "ساهر",
-      "سفيان",
-      "سيد",
-      "سلامة",
-      "سليم"
-    ],
-    [
-      "سارة",
-      "سلمى",
-      "سعاد",
-      "سحر",
-      "سمر",
-      "سندس",
-      "سهى",
-      "سمية",
-      "سماح",
-      "سناء",
-      "سيلين",
-      "سما",
-      "ساجدة"
-    ],
-    [
-      "ساعة",
-      "سرير",
-      "سفينة",
-      "سيارة",
-      "سكين",
-      "سلم",
-      "سجادة",
-      "سلة",
-      "سماعة",
-      "سبورة",
-      "سيف",
-      "صندوق"
-    ],
-    [
-      "سمكة",
-      "سلحفاة",
-      "سنجاب",
-      "سمان",
-      "سلطعون",
-      "سحلية",
-      "سعدان",
-      "سمك قرش",
-      "سلحفاة بحرية",
-      "سلمون"
-    ],
-    [
-      "سبانخ",
-      "سمسم",
-      "سفرجل",
-      "سلق",
-      "سنديان",
-      "سدر",
-      "سوس",
-      "سبانخ طازجة"
-    ],
-    [
-      "سمبوسة",
-      "سجق",
-      "سوشي",
-      "سلطة",
-      "سحلب",
-      "ستيك",
-      "سمان مشوي",
-      "سلطة خضراء",
-      "سلطة فواكه",
-      "سمبوسة بالجبنة",
-      "سجق شرقي"
-    ],
-    [
-      "سوريا",
-      "سويسرا",
-      "سلوفاكيا",
-      "سلوفينيا",
-      "سنغافورة",
-      "سريلانكا"
-    ]
-  ],
-  "ش": [
-    [
-      "شادي",
-      "شريف",
-      "شهاب",
-      "شوقي",
-      "شعبان",
-      "شاهين",
-      "شاكر",
-      "شامل",
-      "شهم"
-    ],
-    [
-      "شهد",
-      "شيماء",
-      "شيرين",
-      "شروق",
-      "شمس",
-      "شذى",
-      "شادية",
-      "شام"
-    ],
-    [
-      "شمعة",
-      "شباك",
-      "شوكة",
-      "شنطة",
-      "شاشة",
-      "شاكوش",
-      "شراع",
-      "شريط",
-      "شاحن",
-      "شرفة",
-      "شبكة"
-    ],
-    [
-      "شمبانزي",
-      "شبل",
-      "شاهين",
-      "شرغوف",
-      "شيهم",
-      "شبوط",
-      "شبل الأسد"
-    ],
-    [
-      "شبت",
-      "شاي",
-      "شمام",
-      "شوفان",
-      "شعير",
-      "شيح",
-      "شوكي",
-      "شاي أخضر",
-      "شاي بالنعناع"
-    ],
-    [
-      "شوربة",
-      "شاورما",
-      "شيش طاووق",
-      "شكشوكة",
-      "شوكولاتة",
-      "شركسية",
-      "شاورما لحم",
-      "شاورما فراخ",
-      "شوربة لسان عصفور",
-      "شوربة عدس"
-    ],
-    [
-      "شيكاغو"
-    ]
-  ],
-  "ص": [
-    [
-      "صالح",
-      "صابر",
-      "صلاح",
-      "صفوت",
-      "صهيب",
-      "صادق",
-      "صخر",
-      "صفي",
-      "صديق",
-      "صقر",
-      "صلاح الدين"
-    ],
-    [
-      "صفاء",
-      "صابرين",
-      "صباح",
-      "صديقة",
-      "صبا",
-      "صالحة",
-      "صفوة"
-    ],
-    [
-      "صندوق",
-      "صحن",
-      "صاروخ",
-      "صنبور",
-      "صورة",
-      "صفارة",
-      "صخرة",
-      "صينية",
-      "صندوق خشبي",
-      "صوف"
-    ],
-    [
-      "صقر",
-      "صوص",
-      "صرصور",
-      "صل",
-      "صدف",
-      "صرد",
-      "صقر شاهين",
-      "صوص صغير"
-    ],
-    [
-      "صبار",
-      "صنوبر",
-      "صويا",
-      "صفصاف",
-      "صندل",
-      "صبار الألوفيرا"
-    ],
-    [
-      "صيادية",
-      "صفيحة",
-      "صوصيص",
-      "صينية بطاطس",
-      "صاجية",
-      "صيادية سمك",
-      "صينية فراخ"
-    ],
-    [
-      "صربيا"
-    ]
-  ],
-  "ض": [
-    [
-      "ضياء",
-      "ضاحي",
-      "ضرغام",
-      "ضرار",
-      "ضيف",
-      "ضامن",
-      "ضابط"
-    ],
-    [
-      "ضحى",
-      "ضي",
-      "ضفاف",
-      "ضاحكة",
-      "ضياء"
-    ],
-    [
-      "ضمادة",
-      "ضرس",
-      "ضوء",
-      "ضفيرة",
-      "ضريح",
-      "ضلع"
-    ],
-    [
-      "ضبع",
-      "ضفدع",
-      "ضب",
-      "ضربان",
-      "ضبع مخطط",
-      "ضفدع شجري"
-    ],
-    [
-      "ضرم",
-      "ضريع",
-      "ضرو",
-      "ضمران"
-    ],
-    [
-      "ضأن",
-      "ضلوع",
-      "ضفيرة محشية",
-      "ضلوع مشوية",
-      "ضأن مشوي"
-    ],
-    [
-      "ضاحية",
-      "ضواحي"
-    ]
-  ],
-  "ط": [
-    [
-      "طارق",
-      "طلال",
-      "طه",
-      "طلعت",
-      "طاهر",
-      "طيب",
-      "طريف",
-      "طالب",
-      "طوافي"
-    ],
-    [
-      "طيبة",
-      "طاهرة",
-      "طيف",
-      "طرب",
-      "طليعة"
-    ],
-    [
-      "طاولة",
-      "طائرة",
-      "طبل",
-      "طباشير",
-      "طابع",
-      "طوق",
-      "طوب",
-      "طنجرة",
-      "طفاية",
-      "طائرة ورقية"
-    ],
-    [
-      "طاووس",
-      "طائر",
-      "طون",
-      "طيطوي",
-      "طهر",
-      "طاووس أزرق",
-      "طائر النورس"
-    ],
-    [
-      "طماطم",
-      "طحالب",
-      "طرخون",
-      "طرفاء",
-      "طلح",
-      "طماطم كرزية",
-      "طحالب بحرية"
-    ],
-    [
-      "طعمية",
-      "طاجن",
-      "طحينة",
-      "طرب",
-      "طرشي",
-      "طباخ روحه",
-      "طاجن لحمة",
-      "طاجن بامية",
-      "طعمية سخنة"
-    ],
-    [
-      "طاجيكستان",
-      "طوكيو",
-      "طنجة"
-    ]
-  ],
-  "ظ": [
-    [
-      "ظافر",
-      "ظهير",
-      "ظريف",
-      "ظلام",
-      "ظاهر"
-    ],
-    [
-      "ظبية",
-      "ظلال",
-      "ظريفة",
-      "ظافرة"
-    ],
-    [
-      "ظرف",
-      "ظل",
-      "ظفر",
-      "ظلة",
-      "ظرف بريدي"
-    ],
-    [
-      "ظبي",
-      "ظربان",
-      "ظليم",
-      "ظباء",
-      "ظبي الصحراء"
-    ],
-    [
-      "ظيان",
-      "ظفرة",
-      "ظلام الليل"
-    ],
-    [
-      "ظفيرة",
-      "ظهر خروف",
-      "ظربان مشوي",
-      "ظفيرة عجين"
-    ],
-    [
-      "ظفار",
-      "ظهران"
-    ]
-  ],
-  "ع": [
-    [
-      "عمر",
-      "علي",
-      "عادل",
-      "عماد",
-      "عصام",
-      "عثمان",
-      "عامر",
-      "علاء",
-      "عاطف",
-      "عزيز",
-      "عزت",
-      "عمران",
-      "عمر فاروق",
-      "عزام"
-    ],
-    [
-      "عائشة",
-      "عبير",
-      "علا",
-      "عفاف",
-      "علياء",
-      "عهود",
-      "عزة",
-      "عليا"
-    ],
-    [
-      "علبة",
-      "عربة",
-      "عمود",
-      "عقد",
-      "عجلة",
-      "عصا",
-      "علم",
-      "عطر",
-      "عدسة",
-      "عربة أطفال",
-      "عوامة"
-    ],
-    [
-      "عصفور",
-      "عقرب",
-      "عنكبوت",
-      "عجل",
-      "عندليب",
-      "عقاب",
-      "عرسة",
-      "عصفور الدوري",
-      "عقرب البحر"
-    ],
-    [
-      "عنب",
-      "عدس",
-      "عرقسوس",
-      "عود",
-      "عرعر",
-      "علقم",
-      "عنب أحمر",
-      "عنب أخضر",
-      "عدس بني"
-    ],
-    [
-      "عيش",
-      "عجة",
-      "عسل",
-      "عصيدة",
-      "عاشوراء",
-      "عرايس",
-      "عدس أصفر",
-      "عيش بلدي",
-      "عجة بيض",
-      "عسل أبيض",
-      "عسل أسود"
-    ],
-    [
-      "عمان"
-    ]
-  ],
-  "غ": [
-    [
-      "غسان",
-      "غانم",
-      "غيث",
-      "غريب",
-      "غالي",
-      "غياث",
-      "غازي",
-      "غالب",
-      "غفران"
-    ],
-    [
-      "غادة",
-      "غدير",
-      "غفران",
-      "غزل",
-      "غالية",
-      "غنوة"
-    ],
-    [
-      "غسالة",
-      "غطاء",
-      "غرفة",
-      "غليون",
-      "غواصة",
-      "غصن",
-      "غلاف",
-      "غسالة أطباق",
-      "غطاء رأس"
-    ],
-    [
-      "غزال",
-      "غراب",
-      "غوريلا",
-      "غنم",
-      "غرير",
-      "غرنوق",
-      "غزال الريم",
-      "غراب أسود"
-    ],
-    [
-      "غار",
-      "غاب",
-      "غاف",
-      "غبيراء",
-      "ورق غار"
-    ],
-    [
-      "غريبة",
-      "غزل البنات",
-      "غوزي",
-      "غراتان",
-      "غريبة باللوز"
-    ],
-    [
-      "غانا",
-      "غينيا",
-      "غواتيمالا",
-      "غيانا",
-      "غينيا بيساو",
-      "غينيا الاستوائية",
-      "غرينادا"
-    ]
-  ],
-  "ف": [
-    [
-      "فادي",
-      "فارس",
-      "فؤاد",
-      "فهد",
-      "فيصل",
-      "فريد",
-      "فوزي",
-      "فتحي",
-      "فهمي",
-      "فراس",
-      "فلاح",
-      "فايز",
-      "فرج"
-    ],
-    [
-      "فاطمة",
-      "فرح",
-      "فريال",
-      "فيروز",
-      "فاتن",
-      "فدوى",
-      "فريدة",
-      "فداء",
-      "فرحة"
-    ],
-    [
-      "فانوس",
-      "فأس",
-      "فرشاة",
-      "فستان",
-      "فنجان",
-      "فوطة",
-      "فرن",
-      "فلاشة",
-      "فراش",
-      "فأرة كمبيوتر",
-      "فانوس رمضان"
-    ],
-    [
-      "فيل",
-      "فأر",
-      "فهد",
-      "فراشة",
-      "فقمة",
-      "فرس",
-      "فلامنجو",
-      "فيل أفريقي",
-      "فراشة ملونة",
-      "فرس النهر"
-    ],
-    [
-      "فلفل",
-      "فراولة",
-      "فول",
-      "فستق",
-      "فجل",
-      "فل",
-      "فطر",
-      "فلفل حار",
-      "فلفل رومي",
-      "فول سوداني"
-    ],
-    [
-      "فتة",
-      "فلافل",
-      "فطير",
-      "فشار",
-      "فريك",
-      "فاهيتا",
-      "فسيخ",
-      "فتة لحمة",
-      "فطير مشلتت",
-      "فشار بالزبدة",
-      "فريك باللحمة"
-    ],
-    [
-      "فرنسا",
-      "فلسطين",
-      "فنلندا",
-      "فنزويلا",
-      "فيتنام",
-      "فانواتو"
-    ]
-  ],
-  "ق": [
-    [
-      "قاسم",
-      "قصي",
-      "قدري",
-      "قيس",
-      "قتيبة",
-      "قنديل",
-      "قطز",
-      "قاهر",
-      "قمر"
-    ],
-    [
-      "قمر",
-      "قطر الندى",
-      "قسمت",
-      "قمراء",
-      "قوت"
-    ],
-    [
-      "قلم",
-      "قفل",
-      "قطار",
-      "قبعة",
-      "قارب",
-      "قدر",
-      "قوس",
-      "قلم رصاص",
-      "قلم حبر",
-      "قناع",
-      "قدح"
-    ],
-    [
-      "قرد",
-      "قطة",
-      "قنفذ",
-      "قرش",
-      "قندس",
-      "قبرة",
-      "قمل",
-      "قطة شيرازي",
-      "قرش أبيض",
-      "قنفذ بري"
-    ],
-    [
-      "قرنبيط",
-      "قمح",
-      "قصب",
-      "قرع",
-      "قرفة",
-      "قتاد",
-      "قراص",
-      "قصب السكر",
-      "قرع عسلي"
-    ],
-    [
-      "قلقاس",
-      "قطايف",
-      "قهوة",
-      "قشطة",
-      "قراقيش",
-      "قوزي",
-      "قمر الدين",
-      "قهوة تركي",
-      "قطايف بالمكسرات",
-      "قلقاس بالسلق"
-    ],
-    [
-      "قطر",
-      "قبرص",
-      "قيرغيزستان",
-      "قازاخستان"
-    ]
-  ],
-  "ك": [
-    [
-      "كريم",
-      "كمال",
-      "كاظم",
-      "كنان",
-      "كرم",
-      "كامل",
-      "كفاح",
-      "كليم"
-    ],
-    [
-      "كوثر",
-      "كريمة",
-      "كارمن",
-      "كاملة",
-      "كندا",
-      "كيان",
-      "كوكب",
-      "كنزي"
-    ],
-    [
-      "كرسي",
-      "كتاب",
-      "كوب",
-      "كرة",
-      "كاميرا",
-      "كشاف",
-      "كيس",
-      "كيبورد",
-      "كمان",
-      "كأس",
-      "كفوف"
-    ],
-    [
-      "كلب",
-      "كنغر",
-      "كوالا",
-      "كتكوت",
-      "كركدن",
-      "كروان",
-      "كوبرا",
-      "كلب صيد",
-      "كنغر صغير"
-    ],
-    [
-      "كرنب",
-      "كمثرى",
-      "كوسة",
-      "كيوي",
-      "كرفس",
-      "كاكاو",
-      "كركديه",
-      "كرنب أحمر"
-    ],
-    [
-      "كشري",
-      "كباب",
-      "كفتة",
-      "كنافة",
-      "كيك",
-      "كبدة",
-      "كريب",
-      "كشري مصري",
-      "كباب حلة",
-      "كفتة مشوية",
-      "كنافة بالمانجو",
-      "كبدة إسكندراني"
-    ],
-    [
-      "كندا",
-      "كوريا الجنوبية",
-      "كوريا الشمالية",
-      "كولومبيا",
-      "كوستاريكا",
-      "كوبا",
-      "كينيا",
-      "كمبوديا",
-      "كرواتيا",
-      "كابو فيردي"
-    ]
-  ],
-  "ل": [
-    [
-      "ليث",
-      "لؤي",
-      "لطفي",
-      "لقمان",
-      "لبيب",
-      "لورنس",
-      "لمعان",
-      "لطف الله"
-    ],
-    [
-      "ليلى",
-      "لمياء",
-      "لجين",
-      "لينا",
-      "لبنى",
-      "لمى",
-      "ليان",
-      "لؤلؤة"
-    ],
-    [
-      "لمبة",
-      "لوحة",
-      "لعبة",
-      "ليف",
-      "لجام",
-      "لوح",
-      "لؤلؤ",
-      "لوحة مفاتيح",
-      "لصق",
-      "لعب"
-    ],
-    [
-      "لبؤة",
-      "لقلق",
-      "لاما",
-      "ليمور",
-      "لوريس",
-      "لقلق أبيض"
-    ],
-    [
-      "ليمون",
-      "لوز",
-      "لوبيا",
-      "لفت",
-      "لافندر",
-      "لبلاب",
-      "ليتشي",
-      "ليمون أصفر",
-      "لوز محمص"
-    ],
-    [
-      "لقمة القاضي",
-      "لازانيا",
-      "لانشون",
-      "لبن رايب",
-      "لحمة بالبصل",
-      "لقمة القاضي بالعسل",
-      "لازانيا باللحمة"
-    ],
-    [
-      "لبنان",
-      "ليبيا",
-      "لوكسمبورغ",
-      "ليتوانيا",
-      "لاتفيا",
-      "ليسوتو",
-      "ليبيريا",
-      "لاوس"
-    ]
-  ],
-  "م": [
-    [
-      "محمد",
-      "محمود",
-      "مصطفى",
-      "ماجد",
-      "مروان",
-      "مؤمن",
-      "مراد",
-      "مجدي",
-      "ممدوح",
-      "مازن",
-      "مختار",
-      "منصور",
-      "مهدي",
-      "معاذ",
-      "مفرح"
-    ],
-    [
-      "مريم",
-      "منى",
-      "ملك",
-      "مروة",
-      "مي",
-      "منة",
-      "مها",
-      "ميار",
-      "ميادة",
-      "مايا",
-      "ملاك",
-      "منار",
-      "منة الله"
-    ],
-    [
-      "مفتاح",
-      "مكتب",
-      "مرآة",
-      "مروحة",
-      "ملعقة",
-      "مقص",
-      "مصباح",
-      "موبايل",
-      "مسطرة",
-      "محفظة",
-      "مظلة",
-      "مكواة"
-    ],
-    [
-      "ماعز",
-      "مها",
-      "ماموث",
-      "محار",
-      "ميمون",
-      "مهر",
-      "ماعز جبلي",
-      "محار البحر"
-    ],
-    [
-      "مانجو",
-      "موز",
-      "ملوخية",
-      "مشمش",
-      "مرمرية",
-      "ميرمية",
-      "مورينجا",
-      "مانجو عويس",
-      "موز بلدي"
-    ],
-    [
-      "ملوخية",
-      "محشي",
-      "مكرونة",
-      "مسقعة",
-      "مهلبية",
-      "مندي",
-      "ممبار",
-      "محشي ورق عنب",
-      "محشي كوسة",
-      "مكرونة بشاميل",
-      "مسقعة باللحمة"
-    ],
-    [
-      "مصر",
-      "موريتانيا",
-      "ماليزيا",
-      "مالي",
-      "مدغشقر",
-      "منغوليا",
-      "مولدوفا",
-      "موناكو",
-      "مونتينيغرو",
-      "موزمبيق",
-      "ميانمار"
-    ]
-  ],
-  "ن": [
-    [
-      "نبيل",
-      "ناصر",
-      "نادر",
-      "نور",
-      "ناجي",
-      "نواف",
-      "نزار",
-      "نشأت",
-      "نعيم",
-      "نايف",
-      "نظمي",
-      "نوح",
-      "نضال"
-    ],
-    [
-      "نور",
-      "ندى",
-      "نهى",
-      "نرمين",
-      "نسرين",
-      "نادية",
-      "نوال",
-      "نغم",
-      "نورسين",
-      "نورا",
-      "نهلة"
-    ],
-    [
-      "نظارة",
-      "نافذة",
-      "نرد",
-      "نجفة",
-      "نقود",
-      "نول",
-      "ناي",
-      "نظارة شمسية",
-      "نجمة",
-      "نوتة"
-    ],
-    [
-      "نمر",
-      "نسر",
-      "نعامة",
-      "نحلة",
-      "نملة",
-      "نورس",
-      "نيص",
-      "نمر بنغالي",
-      "نسر أصلع",
-      "نحلة عسل"
-    ],
-    [
-      "نعناع",
-      "نخيل",
-      "نرجس",
-      "نبق",
-      "نيلوفر",
-      "نارنج",
-      "نعناع طازج",
-      "نخيل التمر"
-    ],
-    [
-      "ناجتس",
-      "نجرسكو",
-      "نودلز",
-      "نوجا",
-      "نيفة",
-      "نوتيلا",
-      "ناجتس دجاج",
-      "نجرسكو فراخ",
-      "نودلز بالخضار"
-    ],
-    [
-      "نيجيريا",
-      "نيبال",
-      "نيوزيلندا",
-      "ناميبيا",
-      "ناورو",
-      "نيكاراغوا"
-    ]
-  ],
-  "ه": [
-    [
-      "هاني",
-      "هشام",
-      "هيثم",
-      "هادي",
-      "همام",
-      "هلال",
-      "هاشم"
-    ],
-    [
-      "هدى",
-      "هبة",
-      "هالة",
-      "هنا",
-      "هاجر",
-      "هند",
-      "هناء",
-      "همس",
-      "هديل",
-      "هيا"
-    ],
-    [
-      "هاتف",
-      "هرم",
-      "هدية",
-      "هلال",
-      "هودج",
-      "هيكل",
-      "هاتف ذكي",
-      "هرم خوفو"
-    ],
-    [
-      "هدهد",
-      "هر",
-      "هامستر",
-      "هجرس",
-      "هزار",
-      "هامستر صغير"
-    ],
-    [
-      "هندباء",
-      "هيل",
-      "هليون",
-      "هوهوبا",
-      "هالوك",
-      "هيل مطحون"
-    ],
-    [
-      "هريسة",
-      "همبرجر",
-      "هوت دوج",
-      "هريس",
-      "هليون مشوي",
-      "هريسة شطة",
-      "همبرجر لحم"
-    ],
-    [
-      "هولندا",
-      "هندوراس",
-      "هنغاريا",
-      "هايتي"
-    ]
-  ],
-  "و": [
-    [
-      "وليد",
-      "وائل",
-      "وسام",
-      "وحيد",
-      "وجدي",
-      "وسيم",
-      "وضاح",
-      "وفقي",
-      "وابل",
-      "وافي"
-    ],
-    [
-      "وعد",
-      "ولاء",
-      "وفاء",
-      "وردة",
-      "وسن",
-      "وجدان",
-      "وصال",
-      "وداد",
-      "وئام",
-      "ورد"
-    ],
-    [
-      "وسادة",
-      "ورقة",
-      "وعاء",
-      "وشاح",
-      "ولاعة",
-      "وتد",
-      "ورقة شجر",
-      "وسادة طبية"
-    ],
-    [
-      "وحيد القرن",
-      "وطواط",
-      "وزة",
-      "وعل",
-      "ورل",
-      "وشق",
-      "وزة بيضاء",
-      "وطواط الليل"
-    ],
-    [
-      "ورد",
-      "ورق عنب",
-      "ونكا",
-      "وسابي",
-      "ورود",
-      "ورد جوري",
-      "ورد بلدي"
-    ],
-    [
-      "ورق عنب",
-      "وافل",
-      "ويكا",
-      "وجبة شاورما",
-      "ورقة لحمة",
-      "وافل بالشوكولاتة",
-      "ويكا صعيدي"
-    ],
-    [
-      "ويلز",
-      "وارسو",
-      "وهران"
-    ]
-  ],
-  "ي": [
-    [
-      "ياسر",
-      "يوسف",
-      "يحيى",
-      "يزيد",
-      "يونس",
-      "يسري",
-      "يعقوب",
-      "ياسين",
-      "يامن"
-    ],
-    [
-      "ياسمين",
-      "يارا",
-      "يسرا",
-      "يمامة",
-      "يمنى",
-      "ياقوت"
-    ],
-    [
-      "يافطة",
-      "يخت",
-      "ياقة",
-      "ياقوت",
-      "يد",
-      "يخت فاخر",
-      "ياقة قميص"
-    ],
-    [
-      "يمامة",
-      "يعسوب",
-      "يرقة",
-      "يحمور",
-      "يربوع",
-      "يمامة بيضاء"
-    ],
-    [
-      "يقطين",
-      "يوسفي",
-      "ياسمين",
-      "ينسون",
-      "يوكا",
-      "يوسفي أحمر",
-      "ينسون دافئ"
-    ],
-    [
-      "يخنة",
-      "يبرق",
-      "يغمش",
-      "يوسفي طازج",
-      "يخنة لحم",
-      "يبرق باللحمة"
-    ],
-    [
-      "يونان",
-      "يوغوسلافيا"
-    ]
-  ]
+  "ا": [["أحمد","أشرف","إبراهيم","أمير","أيمن","أكرم","أسامة","أنس","إسلام","أدهم","أمين","أنور","أوس","أبي","إلياس","آدم","أيهم","أصيل","إياد","أكمل"],["أمل","إيمان","أسماء","آية","أروى","أميرة","أحلام","أريج","إسراء","آلاء","أماني","أفنان","أثير","إلهام","أنغام","أصالة","ألين","أميما","إخلاص","أغاريد"],["إبريق","أريكة","إبرة","أرجوحة","أسورة","ألبوم","أرجون","أقراط","أنتيكة","أستوديو","أسانسير","أنبوب","إطار","أجندة","أثاث","أورج","أكواب","أشرعة"],["أسد","أرنب","أخطبوط","إوزة","أفعى","أيل","إبل","إغوانا","ألبكة","أرنب بري","أنقليس","أبوسوم","إنسان الغاب","أبو سيف","أبو قردان","إمبراطور"],["أناناس","أفوكادو","أرز","إجاص","أقحوان","أوركيد","أثل","أملج","أراك","أذريون","أقحوانة","ألوفيرا","أرز بري","أرز بسمتي","أسبستوس","أعشاب"],["أرز بلبن","أومليت","إندومي","أجنحة دجاج","أرز معمر","أيس كريم","إسكالوب","أرز بالخلطة","أرز صيادية","أرز مقلي","إفطار","أرز بالشعرية","أم علي"],["إمارات","إسبانيا","إيطاليا","ألمانيا","أستراليا","أوكرانيا","أوغندا","ألبانيا","أندورا","أنجولا","أوروغواي","أوزبكستان","إندونيسيا","أرمينيا","إثيوبيا"]],
+  "ب": [["باسم","بدر","بلال","بهاء","باهر","بسام","بشير","براء","بركات","بكري","بدوي","بليغ","بهجت","بشار","بادي","براق","برهان","بسيم"],["بسمة","بثينة","بدور","بسنت","بهيرة","بتول","بنان","بشرى","بديعة","بريق","بهاء","بدرية","بهية","بلقيس","بيلسان","بوران"],["باب","برواز","بطانية","بالونة","برميل","بوصلة","بندقية","بطاقة","بوق","براد","بلاط","بندول","بخور","برج","بوابة","بنطال","بطارية","بانيو"],["بطة","بقرة","ببغاء","بومة","باندا","بلبل","بطريق","بغل","برغوث","بجع","ببغاء المكاو","بقر وحشي","بومة الثلج","بونوبو","برص","بوم"],["بقدونس","بصل","بطاطس","باذنجان","برتقال","بطيخ","بامية","برقوق","بندق","بن","بلح","بنجر","بربري","بامبو","بصل أخضر","بطاطا"],["بيتزا","برجر","بسبوسة","بليلة","بامية","بقلاوة","برياني","بطاطس محمرة","بطاطس مهروسة","بفتيك","بسطرمة","بشاميل","بلح الشام","بسكويت"],["بلجيكا","بلغاريا","بولندا","بيرو","بنغلاديش","بنين","بوتان","بوتسوانا","بوركينا فاسو","بوروندي","بليز","بيلاروس"]],
+  "ت": [["تامر","توفيق","تيم","تحسين","تقي","تيسير","تمام","تليد","تاج الدين","تغلب","تسنيم","تميم","تورج"],["تقى","تهاني","تسنيم","تغريد","تمارا","تالا","تيماء","تولين","ترنيم","تبارك","تالة","تيسير","تليد"],["تاج","تلفاز","تليفون","تسريحة","ترمومتر","تمثال","ترس","تذكرة","تلسكوب","تابوت","توربين","تخت","تلفريك","تنجستين"],["تمساح","تيس","تونة","ترسة","تنين","تدرج","تيتان","تارانتولا","تعلب","تيمور"],["تين","تفاح","تمر","توت","ترمس","تبغ","تبلدي","تين شوكي","توت بري","توت أزرق","توت أحمر","تفاح أخضر","ترياق"],["تمر هندي","تورتة","تبولة","توست","تونة","تراميسو","تاكو","تيراميسو","تورتيلا","تقلية","ترمس مملح","تشكيلة مقبلات"],["تونس","تركيا","تنزانيا","تايلاند","تركمانستان","توغو","ترينيداد وتوباغو","تشيلي","تشاد","توفالو"]],
+  "ث": [["ثابت","ثروت","ثائر","ثامر","ثنيان","ثاقب","ثواب","ثمين","ثعلبة"],["ثناء","ثريا","ثواب","ثمراء","ثراء","ثبات","ثمرة"],["ثلاجة","ثوب","ثريا","ثقاب","ثقالة","ثكنة","ثقب","ثوب تقليدي"],["ثعلب","ثعبان","ثور","ثيتل","ثبج","ثعلب الصحراء","ثعبان البحر"],["ثوم","ثيل","ثفاء","ثمام","ثوم معمر","ثمر العليق"],["ثريد","ثومية","ثرب","ثريا حلوى","ثوم مشوي","ثريد لحم"],["ثقافة ثيمبو","ثوماس","ثوميه"]],
+  "ج": [["جمال","جاسم","جلال","جابر","جواد","جميل","جسار","جهاد","جعفر","جراح","جذوة","جرير","جلمود"],["جميلة","جهاد","جيهان","جوري","جنة","جمانة","جنى","جود","جواهر","جاسمين","جنان","جولي","جيداء","جويرية"],["جرس","جدار","جسر","جريدة","جوانتي","جراب","جرار","جهاز","جذع","جناح","جفنة","جراب نظارة","جهاز تحكم"],["جمل","جاموس","جرو","جراد","جرذ","جندب","جاكوار","جمل وحشي","جدي","جرو صغير","جعران"],["جرجير","جزر","جوافة","جوز هند","جلجلان","جلبان","جميز","جوز","جنزبيل","جزر أبيض"],["جبنة","جلاش","جمبري","جيلي","جريش","جوزية","جاطو","جبنة رومي","جبنة بيضاء","جمبري مقلي","جلاش باللحمة","جلاش حلو"],["جيبوتي","جورجيا","جامايكا","جزر القمر","جزر المالديف"]],
+  "ح": [["حسن","حسين","حازم","حمدي","حاتم","حسام","حامد","حليم","حبيب","حافظ","حنظلة","حسان","حذيفة","حكيم","حلمي"],["حنان","حبيبة","حور","حليمة","حسناء","حلا","حفصة","حياة","حكمت","حسنية","حورية","حمدة","حنين"],["حقيبة","حائط","حذاء","حبل","حاسوب","حزام","حجر","حوض","حلة","حافظة","حشوة","حقيبة ظهر","حلق"],["حصان","حمار","حمامة","حوت","حرباء","حلزون","حدأة","حمار وحشي","حوت أزرق","حجل","حبار","حشرة"],["حنظل","حلبة","حمص","حناء","حبق","حميض","حور","حشيشة الليمون","حمص الشام"],["حلوى","حواوشي","حمام محشي","حلاوة","حساء","حمص بالطحينة","حلاوة طحينية","حواوشي إسكندراني","حساء عدس","حساء دجاج"],["حبشة","حجاز","حضرموت"]],
+  "خ": [["خالد","خليل","خطاب","خيري","خلف","خضر","خزيمة","خاشع","خالدون","خليفة","خفاجي"],["خلود","خديجة","خولة","ختام","خنساء","خيرية","خزامى"],["خاتم","خزانة","خيمة","خيط","خشب","خوذة","خنجر","خرطوم","خزنة","خزان مياه","خاتم ذهب"],["خروف","خنزير","خفاش","خنفساء","خلد","خطاف","خروف البحر","خفاش الفاكهة"],["خس","خيار","خوخ","خرشوف","خردل","خيزران","خروب","خزامى","خيار البحر"],["خبز","خبيزة","خوشاف","خروف مشوي","خشاف","خليط كيك","خبز بلدي","خبز محمص","خضار سوتيه"],["خليج عدن","خراسان","خوارزم"]],
+  "د": [["داود","دانيال","دسوقي","درغام","درويش","دياب","دريد","داني","دلامة","دالي"],["داليا","دعاء","دينا","دنيا","دارين","ديمة","دلال","درة","دانية","دليلة"],["درج","دولاب","دبوس","دفتر","دراجة","درع","دلو","دباسة","دواسة","ديكور","دبلة"],["دب","ديك","دجاجة","دلفين","دودة","دبور","ديناصور","دب قطبي","دب بني","ديك رومي","دجاج"],["دوار الشمس","دراق","دوم","دخن","دفلى","دردار","دباء","دراج"],["دجاج","دونات","دولمة","دقة","دجاج مشوي","دبس","دجاج مقلي","دجاج بالكاري","دونات بالشوكولاتة"],["دومينيكا"]],
+  "ذ": [["ذياب","ذاكر","ذكي","ذو الفقار","ذيب","ذمار","ذؤابة","ذو النون"],["ذكرى","ذهبية","ذات","ذكريات","ذلفاء","ذروة","ذكية"],["ذهب","ذراع","ذخيرة","ذيل","ذؤابة","ذراع آلي"],["ذئب","ذبابة","ذعلوق","ذباب","ذئب رمادي","ذئب قطبي"],["ذرة","ذقن الشايب","ذان","ذلب","ذرة صفراء","ذرة بيضاء"],["ذرة مشوية","ذرة مسلوقة","ذرة حلوة","ذرة بالزبدة","ذرة بالملح"],["ذمار","ذو قار"]],
+  "ر": [["رامي","رائد","رشيد","رضا","رمضان","ربيع","راغب","رؤوف","رأفت","رفعت","رياض","رشدي","رعد","ركان"],["ريم","رنا","رانيا","رحمة","روان","رغد","رشا","رقية","رباب","ريناد","رندة","روضة","رؤى"],["راديو","رف","رمح","رسالة","ريشة","رباط","رمل","رسيفر","ريموت","رشاش","ركيزة"],["راكون","رنة","روبيان","رخ","ريم","رق","راي","رنجة"],["ريحان","رمان","رطب","رجلة","رزماري","رند","راوند","ريحان حلو"],["رز","رقاق","رنجة","ريش مشوية","رواني","رز بسمتي","رقاق باللحمة","رز باللبن","رز معمر"],["روسيا","رومانيا","رواندا","روسيا البيضاء"]],
+  "ز": [["زياد","زكريا","زيد","زاهر","زين","زهير","زكي","زغلول","زمزم","زينة","زاهي"],["زينب","زهرة","زمزم","زينة","زيزي","زليخة","زهراء","زمردة"],["زجاج","زر","زورق","زلاجة","زبدية","زمزمية","زهر","زجاجة","زينة","زرقة"],["زرافة","زرزور","زنبور","زاحف","زقزاق","زرافة صغيرة"],["زعتر","زيتون","زنجبيل","زنبق","زعفران","زيزفون","زيتون أسود","زيتون أخضر"],["زلابية","زبادي","زنجر","زربيان","زبدة","زيتون مخلل","زبادي بالفاكهة","زنجر دجاج"],["زامبيا","زيمبابوي"]],
+  "س": [["سامي","سعيد","سيف","سليمان","سمير","سالم","سراج","سعد","ساهر","سفيان","سيد","سلامة","سليم"],["سارة","سلمى","سعاد","سحر","سمر","سندس","سهى","سمية","سماح","سناء","سيلين","سما","ساجدة"],["ساعة","سرير","سفينة","سيارة","سكين","سلم","سجادة","سلة","سماعة","سبورة","سيف","صندوق"],["سمكة","سلحفاة","سنجاب","سمان","سلطعون","سحلية","سعدان","سمك قرش","سلحفاة بحرية","سلمون"],["سبانخ","سمسم","سفرجل","سلق","سنديان","سدر","سوس","سبانخ طازجة"],["سمبوسة","سجق","سوشي","سلطة","سحلب","ستيك","سمان مشوي","سلطة خضراء","سلطة فواكه","سمبوسة بالجبنة","سجق شرقي"],["سوريا","سويسرا","سلوفاكيا","سلوفينيا","سنغافورة","سريلانكا"]],
+  "ش": [["شادي","شريف","شهاب","شوقي","شعبان","شاهين","شاكر","شامل","شهم"],["شهد","شيماء","شيرين","شروق","شمس","شذى","شادية","شام"],["شمعة","شباك","شوكة","شنطة","شاشة","شاكوش","شراع","شريط","شاحن","شرفة","شبكة"],["شمبانزي","شبل","شاهين","شرغوف","شيهم","شبوط","شبل الأسد"],["شبت","شاي","شمام","شوفان","شعير","شيح","شوكي","شاي أخضر","شاي بالنعناع"],["شوربة","شاورما","شيش طاووق","شكشوكة","شوكولاتة","شركسية","شاورما لحم","شاورما فراخ","شوربة لسان عصفور","شوربة عدس"],["شيكاغو"]],
+  "ص": [["صالح","صابر","صلاح","صفوت","صهيب","صادق","صخر","صفي","صديق","صقر","صلاح الدين"],["صفاء","صابرين","صباح","صديقة","صبا","صالحة","صفوة"],["صندوق","صحن","صاروخ","صنبور","صورة","صفارة","صخرة","صينية","صندوق خشبي","صوف"],["صقر","صوص","صرصور","صل","صدف","صرد","صقر شاهين","صوص صغير"],["صبار","صنوبر","صويا","صفصاف","صندل","صبار الألوفيرا"],["صيادية","صفيحة","صوصيص","صينية بطاطس","صاجية","صيادية سمك","صينية فراخ"],["صربيا"]],
+  "ض": [["ضياء","ضاحي","ضرغام","ضرار","ضيف","ضامن","ضابط"],["ضحى","ضي","ضفاف","ضاحكة","ضياء"],["ضمادة","ضرس","ضوء","ضفيرة","ضريح","ضلع"],["ضبع","ضفدع","ضب","ضربان","ضبع مخطط","ضفدع شجري"],["ضرم","ضريع","ضرو","ضمران"],["ضأن","ضلوع","ضفيرة محشية","ضلوع مشوية","ضأن مشوي"],["ضاحية","ضواحي"]],
+  "ط": [["طارق","طلال","طه","طلعت","طاهر","طيب","طريف","طالب","طوافي"],["طيبة","طاهرة","طيف","طرب","طليعة"],["طاولة","طائرة","طبل","طباشير","طابع","طوق","طوب","طنجرة","طفاية","طائرة ورقية"],["طاووس","طائر","طون","طيطوي","طهر","طاووس أزرق","طائر النورس"],["طماطم","طحالب","طرخون","طرفاء","طلح","طماطم كرزية","طحالب بحرية"],["طعمية","طاجن","طحينة","طرب","طرشي","طباخ روحه","طاجن لحمة","طاجن بامية","طعمية سخنة"],["طاجيكستان","طوكيو","طنجة"]],
+  "ظ": [["ظافر","ظهير","ظريف","ظلام","ظاهر"],["ظبية","ظلال","ظريفة","ظافرة"],["ظرف","ظل","ظفر","ظلة","ظرف بريدي"],["ظبي","ظربان","ظليم","ظباء","ظبي الصحراء"],["ظيان","ظفرة","ظلام الليل"],["ظفيرة","ظهر خروف","ظربان مشوي","ظفيرة عجين"],["ظفار","ظهران"]],
+  "ع": [["عمر","علي","عادل","عماد","عصام","عثمان","عامر","علاء","عاطف","عزيز","عزت","عمران","عمر فاروق","عزام"],["عائشة","عبير","علا","عفاف","علياء","عهود","عزة","عليا"],["علبة","عربة","عمود","عقد","عجلة","عصا","علم","عطر","عدسة","عربة أطفال","عوامة"],["عصفور","عقرب","عنكبوت","عجل","عندليب","عقاب","عرسة","عصفور الدوري","عقرب البحر"],["عنب","عدس","عرقسوس","عود","عرعر","علقم","عنب أحمر","عنب أخضر","عدس بني"],["عيش","عجة","عسل","عصيدة","عاشوراء","عرايس","عدس أصفر","عيش بلدي","عجة بيض","عسل أبيض","عسل أسود"],["عمان"]],
+  "غ": [["غسان","غانم","غيث","غريب","غالي","غياث","غازي","غالب","غفران"],["غادة","غدير","غفران","غزل","غالية","غنوة"],["غسالة","غطاء","غرفة","غليون","غواصة","غصن","غلاف","غسالة أطباق","غطاء رأس"],["غزال","غراب","غوريلا","غنم","غرير","غرنوق","غزال الريم","غراب أسود"],["غار","غاب","غاف","غبيراء","ورق غار"],["غريبة","غزل البنات","غوزي","غراتان","غريبة باللوز"],["غانا","غينيا","غواتيمالا","غيانا","غينيا بيساو","غينيا الاستوائية","غرينادا"]],
+  "ف": [["فادي","فارس","فؤاد","فهد","فيصل","فريد","فوزي","فتحي","فهمي","فراس","فلاح","فايز","فرج"],["فاطمة","فرح","فريال","فيروز","فاتن","فدوى","فريدة","فداء","فرحة"],["فانوس","فأس","فرشاة","فستان","فنجان","فوطة","فرن","فلاشة","فراش","فأرة كمبيوتر","فانوس رمضان"],["فيل","فأر","فهد","فراشة","فقمة","فرس","فلامنجو","فيل أفريقي","فراشة ملونة","فرس النهر"],["فلفل","فراولة","فول","فستق","فجل","فل","فطر","فلفل حار","فلفل رومي","فول سوداني"],["فتة","فلافل","فطير","فشار","فريك","فاهيتا","فسيخ","فتة لحمة","فطير مشلتت","فشار بالزبدة","فريك باللحمة"],["فرنسا","فلسطين","فنلندا","فنزويلا","فيتنام","فانواتو"]],
+  "ق": [["قاسم","قصي","قدري","قيس","قتيبة","قنديل","قطز","قاهر","قمر"],["قمر","قطر الندى","قسمت","قمراء","قوت"],["قلم","قفل","قطار","قبعة","قارب","قدر","قوس","قلم رصاص","قلم حبر","قناع","قدح"],["قرد","قطة","قنفذ","قرش","قندس","قبرة","قمل","قطة شيرازي","قرش أبيض","قنفذ بري"],["قرنبيط","قمح","قصب","قرع","قرفة","قتاد","قراص","قصب السكر","قرع عسلي"],["قلقاس","قطايف","قهوة","قشطة","قراقيش","قوزي","قمر الدين","قهوة تركي","قطايف بالمكسرات","قلقاس بالسلق"],["قطر","قبرص","قيرغيزستان","قازاخستان"]],
+  "ك": [["كريم","كمال","كاظم","كنان","كرم","كامل","كفاح","كليم"],["كوثر","كريمة","كارمن","كاملة","كندا","كيان","كوكب","كنزي"],["كرسي","كتاب","كوب","كرة","كاميرا","كشاف","كيس","كيبورد","كمان","كأس","كفوف"],["كلب","كنغر","كوالا","كتكوت","كركدن","كروان","كوبرا","كلب صيد","كنغر صغير"],["كرنب","كمثرى","كوسة","كيوي","كرفس","كاكاو","كركديه","كرنب أحمر"],["كشري","كباب","كفتة","كنافة","كيك","كبدة","كريب","كشري مصري","كباب حلة","كفتة مشوية","كنافة بالمانجو","كبدة إسكندراني"],["كندا","كوريا الجنوبية","كوريا الشمالية","كولومبيا","كوستاريكا","كوبا","كينيا","كمبوديا","كرواتيا","كابو فيردي"]],
+  "ل": [["ليث","لؤي","لطفي","لقمان","لبيب","لورنس","لمعان","لطف الله"],["ليلى","لمياء","لجين","لينا","لبنى","لمى","ليان","لؤلؤة"],["لمبة","لوحة","لعبة","ليف","لجام","لوح","لؤلؤ","لوحة مفاتيح","لصق","لعب"],["لبؤة","لقلق","لاما","ليمور","لوريس","لقلق أبيض"],["ليمون","لوز","لوبيا","لفت","لافندر","لبلاب","ليتشي","ليمون أصفر","لوز محمص"],["لقمة القاضي","لازانيا","لانشون","لبن رايب","لحمة بالبصل","لقمة القاضي بالعسل","لازانيا باللحمة"],["لبنان","ليبيا","لوكسمبورغ","ليتوانيا","لاتفيا","ليسوتو","ليبيريا","لاوس"]],
+  "م": [["محمد","محمود","مصطفى","ماجد","مروان","مؤمن","مراد","مجدي","ممدوح","مازن","مختار","منصور","مهدي","معاذ","مفرح"],["مريم","منى","ملك","مروة","مي","منة","مها","ميار","ميادة","مايا","ملاك","منار","منة الله"],["مفتاح","مكتب","مرآة","مروحة","ملعقة","مقص","مصباح","موبايل","مسطرة","محفظة","مظلة","مكواة"],["ماعز","مها","ماموث","محار","ميمون","مهر","ماعز جبلي","محار البحر"],["مانجو","موز","ملوخية","مشمش","مرمرية","ميرمية","مورينجا","مانجو عويس","موز بلدي"],["ملوخية","محشي","مكرونة","مسقعة","مهلبية","مندي","ممبار","محشي ورق عنب","محشي كوسة","مكرونة بشاميل","مسقعة باللحمة"],["مصر","موريتانيا","ماليزيا","مالي","مدغشقر","منغوليا","مولدوفا","موناكو","مونتينيغرو","موزمبيق","ميانمار"]],
+  "ن": [["نبيل","ناصر","نادر","نور","ناجي","نواف","نزار","نشأت","نعيم","نايف","نظمي","نوح","نضال"],["نور","ندى","نهى","نرمين","نسرين","نادية","نوال","نغم","نورسين","نورا","نهلة"],["نظارة","نافذة","نرد","نجفة","نقود","نول","ناي","نظارة شمسية","نجمة","نوتة"],["نمر","نسر","نعامة","نحلة","نملة","نورس","نيص","نمر بنغالي","نسر أصلع","نحلة عسل"],["نعناع","نخيل","نرجس","نبق","نيلوفر","نارنج","نعناع طازج","نخيل التمر"],["ناجتس","نجرسكو","نودلز","نوجا","نيفة","نوتيلا","ناجتس دجاج","نجرسكو فراخ","نودلز بالخضار"],["نيجيريا","نيبال","نيوزيلندا","ناميبيا","ناورو","نيكاراغوا"]],
+  "ه": [["هاني","هشام","هيثم","هادي","همام","هلال","هاشم"],["هدى","هبة","هالة","هنا","هاجر","هند","هناء","همس","هديل","هيا"],["هاتف","هرم","هدية","هلال","هودج","هيكل","هاتف ذكي","هرم خوفو"],["هدهد","هر","هامستر","هجرس","هزار","هامستر صغير"],["هندباء","هيل","هليون","هوهوبا","هالوك","هيل مطحون"],["هريسة","همبرجر","هوت دوج","هريس","هليون مشوي","هريسة شطة","همبرجر لحم"],["هولندا","هندوراس","هنغاريا","هايتي"]],
+  "و": [["وليد","وائل","وسام","وحيد","وجدي","وسيم","وضاح","وفقي","وابل","وافي"],["وعد","ولاء","وفاء","وردة","وسن","وجدان","وصال","وداد","وئام","ورد"],["وسادة","ورقة","وعاء","وشاح","ولاعة","وتد","ورقة شجر","وسادة طبية"],["وحيد القرن","وطواط","وزة","وعل","ورل","وشق","وزة بيضاء","وطواط الليل"],["ورد","ورق عنب","ونكا","وسابي","ورود","ورد جوري","ورد بلدي"],["ورق عنب","وافل","ويكا","وجبة شاورما","ورقة لحمة","وافل بالشوكولاتة","ويكا صعيدي"],["ويلز","وارسو","وهران"]],
+  "ي": [["ياسر","يوسف","يحيى","يزيد","يونس","يسري","يعقوب","ياسين","يامن"],["ياسمين","يارا","يسرا","يمامة","يمنى","ياقوت"],["يافطة","يخت","ياقة","ياقوت","يد","يخت فاخر","ياقة قميص"],["يمامة","يعسوب","يرقة","يحمور","يربوع","يمامة بيضاء"],["يقطين","يوسفي","ياسمين","ينسون","يوكا","يوسفي أحمر","ينسون دافئ"],["يخنة","يبرق","يغمش","يوسفي طازج","يخنة لحم","يبرق باللحمة"],["يونان","يوغوسلافيا"]]
 };
 
 const ids = ['boy', 'girl', 'object', 'animal', 'plant', 'food', 'country'];
@@ -4892,9 +2596,24 @@ const catLabels = {
   country: '🌍 بلد'
 };
 window.atobisCatLabels = catLabels;
-
-// قاموس الكلمات المعتمد لكل حرف وفئة (ولد، بنت، جماد، حيوان، نبات، أكلة)
 window.atobisWords = words;
+
+function normalizeArabic(str) {
+  return str
+    .trim()
+    .replace(/\s+/g, ' ')
+    .replace(/[أإآ]/g, 'ا')
+    .replace(/ة/g, 'ه')
+    .replace(/ى/g, 'ي');
+}
+window.normalizeArabic = normalizeArabic;
+
+function startsWithLetter(word, targetLetter) {
+  const normWord = normalizeArabic(word);
+  const normLetter = normalizeArabic(targetLetter);
+  return normWord.startsWith(normLetter);
+}
+window.startsWithLetter = startsWithLetter;
 
 function getNormalizedCategorySet(letter, catIndex) {
   const row = words[letter] || [];
@@ -4907,10 +2626,6 @@ function getNormalizedCategorySet(letter, catIndex) {
   return set;
 }
 
-// التحقق من صحة الكلمة من حيث:
-// 1. غير فارغة وطولها مناسب (حرفان على الأقل غالباً، أو حرف واحد فقط إذا كان ضمن القاموس)
-// 2. تبدأ بالحرف المطلوب
-// 3. تندرج ضمن الفئة (إما موجودة في قاموس الفئة للحرف، أو كلمة عربية مقبولة لم يرفضها اللاعبون في الأونلاين)
 function isValidCategoryAnswer(rawAns, targetLetter, catIndex, rejectedByPlayers = false) {
   const ans = String(rawAns || '').trim();
   if (!ans) return { valid: false, reason: 'empty' };
@@ -4921,7 +2636,6 @@ function isValidCategoryAnswer(rawAns, targetLetter, catIndex, rejectedByPlayers
     return { valid: false, reason: 'rejected' };
   }
 
-  // رفض الرموز أو الأرقام أو الحروف العشوائية المكررة مثل "ججج" أو "123"
   const cleanArabicOnly = ans.replace(/[\s\u064B-\u065F\u0670]/g, '');
   if (!/^[\u0621-\u064A]+$/.test(cleanArabicOnly)) {
     return { valid: false, reason: 'non_arabic' };
@@ -4929,8 +2643,6 @@ function isValidCategoryAnswer(rawAns, targetLetter, catIndex, rejectedByPlayers
 
   const normAns = normalizeArabic(ans);
 
-  // فئة البلد لها قاموس مستقل وصارم: لا نقبل أسماء مدن أو كلمات عشوائية.
-  // الأسماء والبدائل مكتوبة بالعربية، والتطبيع يعالج اختلافات الهمزات والتاء المربوطة.
   if (catIndex === 6) {
     const countryNames = [
       'أفغانستان','ألبانيا','الجزائر','أندورا','أنغولا','أنتيغوا وباربودا','الأرجنتين','أرمينيا','أستراليا','النمسا','أذربيجان',
@@ -4966,7 +2678,7 @@ function isValidCategoryAnswer(rawAns, targetLetter, catIndex, rejectedByPlayers
       'سوازيلاند':'إسواتيني', 'بورما':'ميانمار', 'مقدونيا':'مقدونيا الشمالية',
       'فلسطين':'فلسطين', 'تايوان':'تايوان'
     };
-    Object.entries(countryAliases).forEach(([alias, canonical]) => countrySet.add(normalizeArabic(alias)));
+    Object.keys(countryAliases).forEach(alias => countrySet.add(normalizeArabic(alias)));
     if (!countrySet.has(normAns)) {
       return { valid: false, reason: 'not_in_country_dictionary', inDict: false };
     }
@@ -4974,12 +2686,10 @@ function isValidCategoryAnswer(rawAns, targetLetter, catIndex, rejectedByPlayers
   }
 
   const dictSet = getNormalizedCategorySet(targetLetter, catIndex);
-
   if (dictSet.has(normAns)) {
     return { valid: true, reason: 'dict_match', inDict: true };
   }
 
-  // إذا كانت الكلمة موجودة في قاموس فئة أخرى لنفس الحرف وليست في هذه الفئة، نرفضها فوراً لأنها في الفئة الخطأ
   const row = words[targetLetter] || [];
   for (let i = 0; i < row.length; i++) {
     if (i === catIndex) continue;
@@ -4989,7 +2699,6 @@ function isValidCategoryAnswer(rawAns, targetLetter, catIndex, rejectedByPlayers
     }
   }
 
-  // إذا لم تكن في القاموس: نتحقق أنها كلمة معقولة وليست مجرد حروف مكررة عشوائية (مثل "ججج" أو "ببب")
   const uniqueChars = new Set([...cleanArabicOnly]);
   if (cleanArabicOnly.length < 2 || uniqueChars.size === 1) {
     return { valid: false, reason: 'invalid_word' };
@@ -4997,9 +2706,7 @@ function isValidCategoryAnswer(rawAns, targetLetter, catIndex, rejectedByPlayers
 
   return { valid: true, reason: 'custom_word', inDict: false };
 }
-
 window.isValidCategoryAnswer = isValidCategoryAnswer;
-
 
 const fields = ids.map(x => document.getElementById(x));
 const letter = document.getElementById('letter');
@@ -5028,7 +2735,7 @@ const finishBtn = document.getElementById('finish-round');
 const newRoundBtn = document.getElementById('new-round');
 const resetSeriesBtn = document.getElementById('reset-series');
 
-window.currentPlayMode = 'lan'; // 'lan' | 'solo'
+window.currentPlayMode = 'lan';
 
 const tabLan = document.getElementById('tab-lan');
 const tabSolo = document.getElementById('tab-solo');
@@ -5042,7 +2749,6 @@ function switchPlayMode(mode) {
   lanBox.style.display = mode === 'lan' ? 'block' : 'none';
   soloSetupBox.style.display = mode === 'solo' ? 'block' : 'none';
 
-  // في وضع الأونلاين نخفي عمود النقاط اليدوي لأن النقاط تُحسب تلقائياً بين اللاعبين
   document.querySelectorAll('.entryrow').forEach(r => {
     r.classList.toggle('no-score-col', mode === 'lan');
     const sc = r.querySelector('.score-col');
@@ -5052,7 +2758,7 @@ function switchPlayMode(mode) {
   if (mode === 'lan') {
     botsSection.classList.remove('visible');
     resetSeriesBtn.style.display = 'none';
-    status.textContent = '📡 وضع اللعب الجماعي: أنشئ غرفة وشارك الكود مع أصحابك، أو انضم لغرفة مفتوحة من أي مكان.';
+    status.textContent = '🌍 وضع اللعب الأونلاين: أنشئ غرفة وشارك الكود مع أي حد من أي مكان، أو انضم بكود الغرفة.';
   } else {
     resetTournament(true);
     status.textContent = '🤖 وضع اللعب الفردي / ضد البوتات.';
@@ -5105,23 +2811,6 @@ let usedLettersInSeries = new Set(['ا']);
 let currentBotsData = [];
 let cumulativeTotals = { player: 0, 1: 0, 2: 0, 3: 0, 4: 0 };
 let roundsLog = [];
-
-function normalizeArabic(str) {
-  return str
-    .trim()
-    .replace(/\s+/g, ' ')
-    .replace(/[أإآ]/g, 'ا')
-    .replace(/ة/g, 'ه')
-    .replace(/ى/g, 'ي');
-}
-window.normalizeArabic = normalizeArabic;
-
-function startsWithLetter(word, targetLetter) {
-  const normWord = normalizeArabic(word);
-  const normLetter = normalizeArabic(targetLetter);
-  return normWord.startsWith(normLetter);
-}
-window.startsWithLetter = startsWithLetter;
 
 function pickUnusedLetter() {
   const unused = letters.filter(l => !usedLettersInSeries.has(l));
@@ -5633,13 +3322,6 @@ if (savedClearAnim && clearAnimSelect && Array.from(clearAnimSelect.options).som
 if (clearAnimSelect) {
   clearAnimSelect.onchange = () => {
     localStorage.setItem('atobis_clear_anim', clearAnimSelect.value);
-    const clearSoundMap = {
-    ash: 'clear_ash',
-    lightning: 'clear_lightning',
-    hearts: 'clear_hearts',
-    fire: 'clear_fire'
-  };
-  window.playSoundEffect?.(clearSoundMap[chosenMode] || 'clear_ash');
   };
 }
 
@@ -5708,27 +3390,9 @@ function spawnClearAnimationOnInput(inputEl) {
   }
 
   const modeConfig = {
-    lightning: {
-      glyphs: ['⚡', '✦', '✨'],
-      count: text ? 10 : 5,
-      cls: 'mode-lightning',
-      minSize: 15,
-      maxSize: 24
-    },
-    hearts: {
-      glyphs: ['💖', '💕', '💗', '❤️'],
-      count: text ? 12 : 6,
-      cls: 'mode-hearts',
-      minSize: 14,
-      maxSize: 22
-    },
-    fire: {
-      glyphs: ['🔥', '🧡', '✨'],
-      count: text ? 14 : 7,
-      cls: 'mode-fire',
-      minSize: 15,
-      maxSize: 24
-    }
+    lightning: { glyphs: ['⚡', '✦', '✨'], count: text ? 10 : 5, cls: 'mode-lightning', minSize: 15, maxSize: 24 },
+    hearts: { glyphs: ['💖', '💕', '💗', '❤️'], count: text ? 12 : 6, cls: 'mode-hearts', minSize: 14, maxSize: 22 },
+    fire: { glyphs: ['🔥', '🧡', '✨'], count: text ? 14 : 7, cls: 'mode-fire', minSize: 15, maxSize: 24 }
   }[mode];
 
   for (let i = 0; i < modeConfig.count; i++) {
@@ -5757,10 +3421,6 @@ function spawnClearAnimationOnInput(inputEl) {
   }
 }
 
-function spawnAshDissolveOnInput(inputEl) {
-  spawnClearAnimationOnInput(inputEl);
-}
-
 clearBtn.onclick = () => {
   if (letterSpinning) return;
   if (!window.onlineManager?.isActive() && roundFinished) return;
@@ -5771,7 +3431,13 @@ clearBtn.onclick = () => {
   });
   ids.forEach(x => document.getElementById('score-' + x).value = '10');
   clearEarnedBadges();
-  window.playSoundEffect?.('click');
+  const clearSoundMap = {
+    ash: 'clear_ash',
+    lightning: 'clear_lightning',
+    hearts: 'clear_hearts',
+    fire: 'clear_fire'
+  };
+  window.playSoundEffect?.(clearSoundMap[chosenMode] || 'clear_ash');
 
   const statusByMode = {
     ash: '🌫️ تلاشى الكلام وتصاعد الرماد حتى اختفى.',
@@ -5800,7 +3466,7 @@ finishBtn.onclick = () => {
     return;
   }
   if (window.currentPlayMode === 'lan') {
-    alert('أنشئ غرفة أو انضم لغرفة على نفس الشبكة أولاً، أو انتقل لوضع اللعب الفردي/البوتات.');
+    alert('أنشئ غرفة أو انضم لغرفة بالكود أولاً، أو انتقل لوضع اللعب الفردي/البوتات.');
     return;
   }
 
@@ -6025,10 +3691,6 @@ newRoundBtn.onclick = () => {
   }, 80);
 };
 
-
-// =========================================================================
-// 2. مؤثرات صوتية شاملة لكل حدث (Web Audio API) + خلفيات متحركة (قلوب، نار، برق، رماد)
-// =========================================================================
 let soundEnabled = true;
 const toggleSoundBtn = document.getElementById('toggle-sound-btn');
 
@@ -6086,9 +3748,6 @@ function playSoundEffect(type) {
     } else if (type === 'hint') {
       playTone(ctx, 659.25, 0, 0.12, 'sine', 0.12);
       playTone(ctx, 880, 0.11, 0.16, 'sine', 0.12);
-    } else if (type === 'round_start') {
-      playTone(ctx, 440, 0, 0.11, 'triangle', 0.13, 554.37);
-      playTone(ctx, 554.37, 0.1, 0.16, 'triangle', 0.14, 659.25);
     } else if (type === 'room_create') {
       playTone(ctx, 493.88, 0, 0.11, 'triangle', 0.13);
       playTone(ctx, 659.25, 0.1, 0.16, 'triangle', 0.14);
@@ -6101,8 +3760,6 @@ function playSoundEffect(type) {
       playTone(ctx, 480, 0, 0.08, 'triangle', 0.1, 640);
     } else if (type === 'type_key') {
       playTone(ctx, 720 + Math.random() * 140, 0, 0.03, 'sine', 0.025);
-    } else if (type === 'error') {
-      playTone(ctx, 240, 0, 0.14, 'sawtooth', 0.11, 170);
     } else {
       playTone(ctx, 580, 0, 0.09, 'sine', 0.09, 680);
     }
@@ -6116,13 +3773,10 @@ toggleSoundBtn.onclick = () => {
   if (soundEnabled) playSoundEffect('click');
 };
 
-// أصوات لكل الأزرار والقوائم في الصفحة بالكامل
 document.addEventListener('click', (ev) => {
   const target = ev.target.closest('button, .mode-tab, .count-pill, .bg-swatch, .bot-card-header');
   if (!target || target.disabled) return;
-  if (target.id === 'toggle-sound-btn') return;
-  if (target.id === 'finish-round') return;
-  if (target.id === 'clear') return;
+  if (['toggle-sound-btn', 'finish-round', 'clear'].includes(target.id)) return;
   if (target.id === 'random' || target.id === 'new-round') {
     playSoundEffect('dice');
     return;
@@ -6160,51 +3814,14 @@ document.addEventListener('change', (ev) => {
   }
 }, true);
 
-// نظام الخلفيات المتحركة: قلوب، نار، برق، رماد
 const bgThemeSelect = document.getElementById('bg-theme-select');
 const bgThemeLayer = document.getElementById('bg-theme-layer');
 
 const bgThemePresets = {
-  hearts: {
-    glyphs: ['💖', '💕', '💗', '❤️', '💘'],
-    count: 20,
-    minSize: 18,
-    maxSize: 34,
-    minDur: 7,
-    maxDur: 13,
-    opacity: 0.34,
-    spin: 45
-  },
-  fire: {
-    glyphs: ['🔥', '🧡', '✨', '🌋'],
-    count: 22,
-    minSize: 18,
-    maxSize: 34,
-    minDur: 5.5,
-    maxDur: 10.5,
-    opacity: 0.36,
-    spin: 65
-  },
-  lightning: {
-    glyphs: ['⚡', '✦', '✨', '🌩️'],
-    count: 16,
-    minSize: 18,
-    maxSize: 32,
-    minDur: 6,
-    maxDur: 11,
-    opacity: 0.35,
-    spin: 25
-  },
-  ash: {
-    glyphs: ['🌫️', '•', '◦', '✦'],
-    count: 26,
-    minSize: 10,
-    maxSize: 22,
-    minDur: 8,
-    maxDur: 15,
-    opacity: 0.32,
-    spin: 180
-  }
+  hearts: { glyphs: ['💖','💕','💗','❤️','💘'], count: 20, minSize: 18, maxSize: 34, minDur: 7, maxDur: 13, opacity: 0.34, spin: 45 },
+  fire: { glyphs: ['🔥','🧡','✨','🌋'], count: 22, minSize: 18, maxSize: 34, minDur: 5.5, maxDur: 10.5, opacity: 0.36, spin: 65 },
+  lightning: { glyphs: ['⚡','✦','✨','🌩️'], count: 16, minSize: 18, maxSize: 32, minDur: 6, maxDur: 11, opacity: 0.35, spin: 25 },
+  ash: { glyphs: ['🌫️','•','◦','✦'], count: 26, minSize: 10, maxSize: 22, minDur: 8, maxDur: 15, opacity: 0.32, spin: 180 }
 };
 
 function renderAnimatedBackgroundTheme(themeName) {
@@ -6250,9 +3867,7 @@ function renderAnimatedBackgroundTheme(themeName) {
 
 if (bgThemeSelect) {
   const savedTheme = localStorage.getItem('atobis_bg_theme');
-  if (savedTheme) {
-    bgThemeSelect.value = savedTheme;
-  }
+  if (savedTheme) bgThemeSelect.value = savedTheme;
   renderAnimatedBackgroundTheme(bgThemeSelect.value);
   bgThemeSelect.onchange = () => {
     renderAnimatedBackgroundTheme(bgThemeSelect.value);
@@ -6316,7 +3931,6 @@ document.getElementById('hint-word-btn').onclick = () => {
   status.textContent = `💡 تلميح لفئة (${catLabels[ids[targetIdx]]}) بحرف "${currLetter}": تبدأ بـ "${firstCharHint}..." (${sample.length} حروف)`;
 };
 
-// بث حالة الكتابة الحية + حفظ الإجابات تلقائياً في الغرفة الأونلاين لضمان عدم ضياع أي خانة
 let typingTimeout = null;
 let liveAnswersSyncTimeout = null;
 fields.forEach(inp => {
@@ -6340,7 +3954,6 @@ fields.forEach(inp => {
   });
 });
 
-// التهيئة الابتدائية
 setLetter('ا');
 switchPlayMode('lan');
 </script>
@@ -6357,7 +3970,6 @@ switchPlayMode('lan');
   const powersGrid = document.getElementById('powers-grid');
   const powersStatusHint = document.getElementById('powers-status-hint');
 
-  // === 1. محفظة العملات (تُجمع من الفوز أونلاين وتُصرف على القدرات) ===
   let coinsBalance = Number(localStorage.getItem('atobis_coins_wallet') || 0);
   if (Number.isNaN(coinsBalance) || coinsBalance < 0) coinsBalance = 0;
 
@@ -6385,26 +3997,10 @@ switchPlayMode('lan');
     window.setLiveEventText?.(`🪙 حصلت على +${addVal} عملة (${reason || 'مكافأة'}) — رصيدك الآن: ${coinsBalance}`);
   };
 
-  // === 2. القدرات الخاصة (3 قدرات تُشترى بالعملات وتُستخدم مرة واحدة في البطولة) ===
   const POWERS_CATALOG = [
-    {
-      id: 'freeze_rival',
-      name: '❄️ تجميد منافس',
-      desc: 'تخصم 10 نقاط من المنافسين في الجولة الحالية.',
-      cost: 600
-    },
-    {
-      id: 'shield',
-      name: '🛡️ درع الحماية',
-      desc: 'يحميك من خصم النقاط أو التجميد في الجولة.',
-      cost: 300
-    },
-    {
-      id: 'double_cat',
-      name: '✨ مضاعفة خانة',
-      desc: 'تضاعف نقاط خانة واحدة في الجولة الحالية (×2).',
-      cost: 350
-    }
+    { id: 'freeze_rival', name: '❄️ تجميد منافس', desc: 'تخصم 10 نقاط من المنافسين في الجولة الحالية.', cost: 600 },
+    { id: 'shield', name: '🛡️ درع الحماية', desc: 'يحميك من خصم النقاط أو التجميد في الجولة.', cost: 300 },
+    { id: 'double_cat', name: '✨ مضاعفة خانة', desc: 'تضاعف نقاط خانة واحدة في الجولة الحالية (×2).', cost: 350 }
   ];
 
   let ownedPowers = new Set(JSON.parse(localStorage.getItem('atobis_owned_powers') || '[]'));
@@ -6498,14 +4094,14 @@ switchPlayMode('lan');
     if (!meObj) return;
     if (meObj.usedPowers) {
       Object.entries(meObj.usedPowers).forEach(([k, v]) => {
-        if (v) ownedPowers.add(k); saveOwnedPowers();
+        if (v) ownedPowers.add(k);
       });
+      saveOwnedPowers();
     }
     activePowerInRound = meObj.activePower || null;
     renderPowersShop();
   };
 
-  // === 3. تحدي الحروف الصعبة ===
   window.isHardLetter = function(ch) {
     return HARD_LETTERS.has(String(ch || '').trim());
   };
@@ -6521,7 +4117,6 @@ switchPlayMode('lan');
     }
   }
 
-  // === 4. مؤقت اختياري للجولة (45 أو 60 ثانية) ===
   let roundTimerInterval = null;
   let roundSecondsLeft = 0;
 
@@ -6584,7 +4179,6 @@ switchPlayMode('lan');
     };
   }
 
-  // === 5. شريط الأحداث الحي + التفاعلات السريعة ===
   window.setLiveEventText = function(msg) {
     if (liveFeedText && msg) {
       liveFeedText.textContent = `⚡ ${msg}`;
@@ -6616,30 +4210,23 @@ switchPlayMode('lan');
     };
   });
 
-  // === 6. ألقاب وأوسمة نهاية الجولة/البطولة + احتفالية الفوز ===
   window.computeRoundBadges = function(entries, roundLetter) {
     const list = [];
     if (!entries || entries.length === 0) return list;
 
     const maxScore = Math.max(...entries.map(e => Number(e.roundScore || 0)));
     const topPlayer = entries.find(e => Number(e.roundScore || 0) === maxScore && maxScore > 0);
-    if (topPlayer) {
-      list.push(`🏆 بطل الجولة: ${topPlayer.name}`);
-    }
+    if (topPlayer) list.push(`🏆 بطل الجولة: ${topPlayer.name}`);
 
     const rareMaster = entries.find(e => {
       const ptsVals = Object.values(e.catPoints || {});
       return ptsVals.filter(v => v >= 10).length >= 3;
     });
-    if (rareMaster) {
-      list.push(`💎 صاحب الإجابات النادرة: ${rareMaster.name}`);
-    }
+    if (rareMaster) list.push(`💎 صاحب الإجابات النادرة: ${rareMaster.name}`);
 
     if (HARD_LETTERS.has(String(roundLetter || '').trim())) {
       const hardHunter = entries.find(e => Number(e.roundScore || 0) >= 20);
-      if (hardHunter) {
-        list.push(`🎯 قناص الحروف الصعبة: ${hardHunter.name}`);
-      }
+      if (hardHunter) list.push(`🎯 قناص الحروف الصعبة: ${hardHunter.name}`);
     }
 
     if (entries.length >= 2) {
@@ -6681,8 +4268,6 @@ switchPlayMode('lan');
     }
   };
 
-  // === 7. ربط الإضافات الـ 3 الجديدة (مكافأة كومبليت الكامل، تحدي السرعة، وتأثير نبض الحرف) ===
-  // 1) مكافأة +5 نقاط في الفردي/البوتات عند تعبئة كل خانة بإجابة صحيحة
   const finishBtnEl = document.getElementById('finish-round');
   if (finishBtnEl) {
     finishBtnEl.addEventListener('click', () => {
@@ -6706,14 +4291,10 @@ switchPlayMode('lan');
     }, true);
   }
 
-  // 2) تحدي السرعة: عند الضغط على "أتوبيس كومبليت" يظهر تنبيه فوري للمنافسين في الشريط الحي
-  // 3) مراقبة تغيّر الحرف لتحديث إشارة الحرف الصعب وبدء المؤقت الاختياري
   const letterEl = document.getElementById('letter');
   if (letterEl) {
     const obs = new MutationObserver(() => {
-      
-
-  updateHardLetterUI();
+      updateHardLetterUI();
       if (window.currentPlayMode === 'solo' && Number(roundTimerSelect?.value || 0) > 0) {
         startRoundTimer();
       }
@@ -6736,12 +4317,10 @@ switchPlayMode('lan');
   if (resetSeriesBtnEl) {
     resetSeriesBtnEl.addEventListener('click', () => {
       activePowerInRound = null;
-      activePowerInRound = null;
       renderPowersShop();
     });
   }
 
-  // === 8. قائمة الثلاث شرط (إعدادات كل حاجة) + الألقاب الدائمة ===
   const openDrawerBtn = document.getElementById('open-settings-drawer-btn');
   const closeDrawerBtn = document.getElementById('close-settings-drawer-btn');
   const drawerBackdrop = document.getElementById('settings-drawer-backdrop');
@@ -6812,7 +4391,6 @@ switchPlayMode('lan');
     if (dTimer) dTimer.value = mainTimer.value;
   });
 
-  // الألقاب الدائمة (تُحفظ وتبقى معاك علطول)
   const DEFAULT_PERMANENT_TITLES = [
     '🌟 مبتدئ الأتوبيس',
     '⚡ سريع البديهة',
@@ -6838,10 +4416,7 @@ switchPlayMode('lan');
       chip.onclick = () => {
         equippedTitle = titleText;
         savePermanentTitles();
-      
-  // جميع إعدادات اللعبة تُدار من قائمة الثلاث نقاط أعلى الشاشة.
-
-  renderPermanentTitlesBar();
+        renderPermanentTitlesBar();
         window.playSoundEffect?.('click');
         window.setLiveEventText?.(`👑 تم تجهيز لقبك الدائم: ${titleText}`);
       };
@@ -6855,7 +4430,6 @@ switchPlayMode('lan');
       const clean = String(raw || '').replace(/^[^ء-ي\w]+\s*/, '').trim();
       const formatted = String(raw || '').trim();
       if (!formatted) return;
-      // Normalize badge text so titles stay clean & permanent
       const existing = [...permanentTitles].find(t => t.includes(clean) && clean.length > 2);
       if (!existing) {
         permanentTitles.add(formatted);
@@ -6881,8 +4455,6 @@ switchPlayMode('lan');
 
   renderPermanentTitlesBar();
 
-
-  // === 9. ليدربورد أكثر 3 معهم فلوس في اللعبة ===
   function renderTopCoinsLeaderboard() {
     const listEl = document.getElementById('top-coins-list');
     const noteEl = document.getElementById('leaderboard-sync-note');
@@ -6891,13 +4463,11 @@ switchPlayMode('lan');
     const myName = (document.getElementById('player-name-input')?.value || localStorage.getItem('atobis_player_name') || 'أنت').trim() || 'أنت';
     const entriesMap = new Map();
 
-    // إضافة اللاعب الحالي برصيده الفعلي
     entriesMap.set('__me__', {
       name: `${myName} (أنت)`,
       coins: coinsBalance
     });
 
-    // إضافة لاعبي الغرفة الأونلاين إن وُجدوا
     if (typeof window.getOnlinePlayersCoinsList === 'function') {
       const onlineList = window.getOnlinePlayersCoinsList();
       onlineList.forEach(p => {
@@ -6915,7 +4485,6 @@ switchPlayMode('lan');
       });
     }
 
-    // إضافة منافسين افتراضيين إذا كان عدد اللاعبين أقل من 3 لإظهار ترتيب أول 3 دائماً
     const fallbackRivals = [
       { id: 'rival_1', name: 'كابتن الحروف', coins: 250 },
       { id: 'rival_2', name: 'ملك الأتوبيس', coins: 120 }
@@ -6952,29 +4521,6 @@ switchPlayMode('lan');
 })();
 </script>
 
-<style>
-  .live-feed-box { display:flex; flex-direction:column; align-items:stretch; }
-  .live-feed-box .reaction-bar { order:2; }
-  .live-feed-box .room-chat-panel { order:3; width:100%; box-sizing:border-box; margin:10px 0 0; }
-  .live-feed-box .room-chat-heading { margin-bottom:8px; }
-  .room-chat-panel{margin:14px 0 18px;padding:14px;background:rgba(16,25,45,.94);border:1px solid #ffffff24;border-radius:15px;box-shadow:0 8px 24px #0003}
-  .room-chat-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px;color:#ffeaa7}
-  .room-chat-subtitle{font-size:12px;color:#aeb8d2;font-weight:400}
-  .room-chat-panel .ah-chat-log{height:150px}
-  .room-chat-compose{margin-top:9px}
-  .room-chat-compose input{min-width:0;flex:1;background:#0d1427;border:1px solid #ffffff2a;border-radius:9px;padding:10px;color:white}
-  #open-settings-drawer-btn{font-size:25px;line-height:1}
-  @media(max-width:520px){.room-chat-panel{padding:10px}.room-chat-panel .ah-chat-log{height:130px}}
-  #atobis-hub-launcher{position:fixed;left:14px;bottom:16px;z-index:9998;border:1px solid #ffffff35;border-radius:999px;padding:12px 16px;background:linear-gradient(135deg,#7c5cff,#0984e3);color:white;font-weight:900;box-shadow:0 8px 28px #0008;cursor:pointer}
-  #atobis-hub{position:fixed;inset:0;z-index:9999;background:#050914eF;display:none;align-items:center;justify-content:center;padding:12px}
-  #atobis-hub.open{display:flex}
-  .ah-panel{width:min(920px,100%);max-height:92vh;overflow:auto;background:#111a30;color:#f4f6ff;border:1px solid #ffffff25;border-radius:20px;padding:16px;box-shadow:0 20px 70px #000b}
-  .ah-head{display:flex;justify-content:space-between;align-items:center;gap:10px;position:sticky;top:-16px;background:#111a30;padding:5px 0 12px;z-index:2}
-  .ah-head h2{margin:0;color:#ffeaa7;font-size:20px}.ah-close,.ah-btn{border:0;border-radius:10px;padding:9px 12px;color:#fff;background:#34446b;font-weight:700;cursor:pointer}.ah-btn.primary{background:linear-gradient(135deg,#7c5cff,#0984e3)}.ah-btn:disabled{opacity:.45;cursor:not-allowed}
-  .ah-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
-  .ah-card{background:#1b2540;border:1px solid #ffffff18;border-radius:14px;padding:13px;min-width:0}.ah-card h3{margin:0 0 9px;color:#74b9ff;font-size:15px}.ah-muted{color:#aeb8d2;font-size:12px;line-height:1.6}.ah-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.ah-row input,.ah-card input,.ah-card select{min-width:0;flex:1;background:#0d1427;border:1px solid #ffffff2a;border-radius:9px;padding:9px;color:white}.ah-list{display:grid;gap:7px;margin-top:8px}.ah-item{background:#0d1427;border-radius:9px;padding:8px;font-size:13px;display:flex;justify-content:space-between;gap:8px}.ah-progress{height:8px;background:#0b1020;border-radius:99px;overflow:hidden;margin:8px 0}.ah-progress span{display:block;height:100%;background:linear-gradient(90deg,#55efc4,#74b9ff);width:0}.ah-tabs{display:flex;gap:7px;overflow:auto;margin-bottom:12px}.ah-tab{white-space:nowrap;border:1px solid #ffffff22;border-radius:99px;padding:8px 12px;background:#1b2540;color:#dce4ff;cursor:pointer}.ah-tab.active{background:#6554d9;border-color:#a99cff}.ah-chat-log{height:180px;overflow:auto;background:#0b1020;border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:6px}.ah-chat-msg{font-size:12px;overflow-wrap:anywhere}.ah-chat-msg b{color:#ffeaa7}.ah-chip{display:inline-block;padding:4px 8px;border-radius:99px;background:#34446b;font-size:11px;margin:2px}.ah-hidden{display:none!important}
-  @media(max-width:520px){.ah-panel{padding:12px}.ah-head h2{font-size:17px}#atobis-hub-launcher{left:8px;bottom:9px;padding:10px 12px}}
-</style>
 <button id="atobis-hub-launcher" type="button">🚀 مركز اللاعب</button>
 <div id="atobis-hub" role="dialog" aria-modal="true" aria-label="مركز اللاعب">
   <div class="ah-panel">
@@ -6995,7 +4541,7 @@ switchPlayMode('lan');
     </section>
     <section id="ah-social" class="ah-grid ah-hidden">
       <div class="ah-card"><h3>🤝 الأصدقاء والدعوات</h3><div class="ah-row"><input id="ah-friend-name" maxlength="24" placeholder="اسم الصديق"><button class="ah-btn" id="ah-add-friend">إضافة</button></div><div id="ah-friends" class="ah-list"></div><div class="ah-row" style="margin-top:9px"><button class="ah-btn primary" id="ah-invite">📋 نسخ دعوة الغرفة</button></div><div class="ah-muted" id="ah-invite-note">الدعوة تستخدم كود الغرفة الحالي.</div></div>
-      <div class="ah-card"><h3>🏆 بطولة بين الغرف</h3><div class="ah-muted">جهّز جدول بطولة ودعُ أصحابك باستخدام كود الغرفة. إنشاء بطولة مشتركة تلقائياً بين غرف مستقلة يحتاج خادماً/تنسيقاً مركزياً إضافياً.</div><div class="ah-row" style="margin-top:8px"><input id="ah-tournament-names" placeholder="أسماء اللاعبين، افصل بينهم بفاصلة"><button class="ah-btn primary" id="ah-create-tournament">إنشاء الجدول</button></div><div id="ah-bracket" class="ah-list"></div></div>
+      <div class="ah-card"><h3>🏆 بطولة بين الغرف</h3><div class="ah-muted">جهّز جدول بطولة ودعُ أصحابك باستخدام كود الغرفة.</div><div class="ah-row" style="margin-top:8px"><input id="ah-tournament-names" placeholder="أسماء اللاعبين، افصل بينهم بفاصلة"><button class="ah-btn primary" id="ah-create-tournament">إنشاء الجدول</button></div><div id="ah-bracket" class="ah-list"></div></div>
     </section>
     <section id="ah-events" class="ah-grid ah-hidden">
       <div class="ah-card"><h3>🎡 عجلة الأحداث العشوائية</h3><div class="ah-muted">اسحب حدثاً للجولة الحالية. في الغرفة الأونلاين سيظهر الحدث لباقي اللاعبين أيضاً.</div><div id="ah-event-result" style="font-size:18px;font-weight:900;color:#ffeaa7;margin:14px 0">العجلة جاهزة!</div><button class="ah-btn primary" id="ah-spin">🎡 لف العجلة</button></div>
@@ -7011,6 +4557,7 @@ switchPlayMode('lan');
     </section>
   </div>
 </div>
+
 <script>
 (function initAtobisPlayerHub(){
   const $ = id => document.getElementById(id);
@@ -7039,7 +4586,6 @@ switchPlayMode('lan');
     {id:'legend',name:'🔥 أسطورة اللعبة',cost:500},{id:'genius',name:'🧠 عبقري الكلمات',cost:350}
   ];
   const dailyTarget = 3;
-  function awardXP(amount,reason){state.xp+=amount;save();render();$('ah-xp').textContent += ` — +${amount} XP (${reason})`;}
   function unlockAchievements(){let changed=false;achievements.forEach(a=>{if(!state.achievements.includes(a.id)&&a.test(state)){state.achievements.push(a.id);changed=true;}});if(changed){save();setTimeout(()=>alert('🏅 إنجاز جديد! '+achievements.filter(a=>state.achievements.includes(a.id)).map(a=>a.name).join('، ')),50);}}
   function render(){
     const level=levelFor(state.xp), start=levelStart(level), end=levelEnd(level), into=state.xp-start, need=end-start;
@@ -7058,27 +4604,27 @@ switchPlayMode('lan');
   function applyTheme(theme){const palettes={violet:['#26345b','#101525','#8b7cff'],emerald:['#1b4332','#081c15','#55efc4'],ocean:['#1f3a4d','#0b151d','#74b9ff'],sunset:['#5c2b14','#1c0b05','#ff9f43']};const c=palettes[theme]||palettes.violet;document.documentElement.style.setProperty('--bg-primary',c[0]);document.documentElement.style.setProperty('--bg-secondary',c[1]);document.documentElement.style.setProperty('--accent-glow',c[2]);state.theme=theme;save();render();}
   $('atobis-hub-launcher').onclick=()=>{hub.classList.add('open');render();};$('ah-close').onclick=()=>hub.classList.remove('open');hub.addEventListener('click',e=>{if(e.target===hub)hub.classList.remove('open');});
   document.querySelectorAll('[data-ah-tab]').forEach(btn=>btn.onclick=()=>{document.querySelectorAll('[data-ah-tab]').forEach(x=>x.classList.toggle('active',x===btn));['progress','social','events','custom','helper'].forEach(k=>$('ah-'+k).classList.toggle('ah-hidden',k!==btn.dataset.ahTab));});
-  $('ah-title-shop').addEventListener('click',e=>{const btn=e.target.closest('[data-title-buy]');if(!btn)return;const t=titleCatalog.find(x=>x.id===btn.dataset.titleBuy);if(!t||state.ownedTitles.includes(t.id))return;if(!window.spendCoins?.(t.cost)){alert('رصيد العملات غير كافٍ. اكسب عملات من اللعب أولاً.');return;}state.ownedTitles.push(t.id);state.equippedTitle=t.id;save();render();});
-  $('ah-friends').addEventListener('click',e=>{const b=e.target.closest('[data-friend-remove]');if(!b)return;state.friends.splice(Number(b.dataset.friendRemove),1);save();render();});
-  $('ah-add-friend').onclick=()=>{const input=$('ah-friend-name'),name=input.value.trim();if(!name)return;if(state.friends.some(n=>n.toLowerCase()===name.toLowerCase()))return alert('الاسم موجود بالفعل.');state.friends.push(name);input.value='';save();render();};
-  $('ah-invite').onclick=async()=>{const code=window.onlineManager?.getRoomCode?.();if(!code)return alert('أنشئ غرفة أو انضم لغرفة أولاً.');const text=`تعالى العب أتوبيس كومبليت! كود الغرفة: ${code}`;try{await navigator.clipboard.writeText(text);$('ah-invite-note').textContent='✅ تم نسخ كود الدعوة: '+code;}catch(e){$('ah-invite-note').textContent=text;}};
-  $('ah-create-tournament').onclick=()=>{const names=$('ah-tournament-names').value.split(/[،,]/).map(x=>x.trim()).filter(Boolean);if(names.length<2)return alert('اكتب اسمَي لاعبين على الأقل.');const shuffled=[...names].sort(()=>Math.random()-.5);let rounds=[],current=shuffled;while(current.length>1){const pairs=[];for(let i=0;i<current.length;i+=2)pairs.push(i+1<current.length?`${current[i]} × ${current[i+1]}`:`${current[i]} (تأهل تلقائي)`);rounds.push(pairs);current=Array.from({length:Math.ceil(current.length/2)},(_,i)=>`الفائز ${i+1}`);} $('ah-bracket').innerHTML=rounds.map((r,i)=>`<div class="ah-item"><b>الجولة ${i+1}</b><span>${r.map(escapeHtml).join(' | ')}</span></div>`).join('');};
-  const events=['⚡ تحدي السرعة: حاول تخلص قبل منافسيك!','🧠 تحدي الكلمات النادرة: اختار إجابات غير متكررة.','🎯 تحدي الدقة: ركّز على صحة كل إجابة.','🌟 جولة الإبداع: استخدم كلمات متنوعة.','🤝 تحدي التعاون: اتفقوا على قاعدة إضافية قبل اللعب.'];
-  $('ah-spin').onclick=async()=>{const ev=events[Math.floor(Math.random()*events.length)];$('ah-event-result').textContent=ev;state.eventLog.push(ev);state.eventLog=state.eventLog.slice(-20);save();render();if(window.onlineManager?.isActive()){try{await window.onlineManager.broadcastEvent(ev);}catch(e){$('ah-event-result').textContent+=' (تعذر نشره للغرفة)';}}};
-  const categorySelect=$('ah-helper-category');(window.atobisIds||[]).forEach((id,i)=>{const o=document.createElement('option');o.value=id;o.textContent=window.atobisCatLabels?.[id]||id;categorySelect.appendChild(o);});
-  $('ah-suggest').onclick=()=>{const letter=$('letter')?.textContent?.trim()||'';const idx=(window.atobisIds||[]).indexOf(categorySelect.value);const row=window.atobisWords?.[letter]||[];const pool=row[idx]||[];const suggestion=pool[Math.floor(Math.random()*pool.length)];$('ah-current-letter').textContent=letter||'—';$('ah-suggestion').textContent=suggestion||'لا توجد اقتراحات لهذا الحرف والفئة.';$('ah-suggestion-note').textContent=suggestion?`تلميح من قاموس اللعبة لفئة ${window.atobisCatLabels?.[categorySelect.value]||categorySelect.value}. راجع صحة الكلمة قبل استخدامها.`:'';};
+  $('ah-title-shop').addEventListener('click',e=>{const btn=e.target.closest('[data-title-buy]');if(!btn)return;const t=titleCatalog.find(x=>x.id===btn.dataset.titleBuy);if(!t||state.ownedTitles.includes(t.id))return;if(typeof window.spendCoins!=='function'||!window.spendCoins(t.cost)){alert('رصيد العملات غير كافٍ');return;}state.ownedTitles.push(t.id);state.equippedTitle=t.id;save();render();});
+  $('ah-add-friend').onclick=()=>{const n=$('ah-friend-name').value.trim();if(!n)return;if(!state.friends.includes(n))state.friends.push(n);$('ah-friend-name').value='';save();render();};
+  $('ah-friends').addEventListener('click',e=>{const btn=e.target.closest('[data-friend-remove]');if(!btn)return;state.friends.splice(Number(btn.dataset.friendRemove),1);save();render();});
+  $('ah-invite').onclick=async()=>{const code=window.onlineManager?.getRoomCode?.()||'';const msg=code?`تعالى نلعب أتوبيس كومبليت أونلاين! كود الغرفة: ${code}`:'تعالى نلعب أتوبيس كومبليت أونلاين! افتح اللعبة وانضم بالكود.';try{await navigator.clipboard?.writeText(msg);$('ah-invite-note').textContent=code?`تم نسخ دعوة الغرفة ${code}.`:'تم نسخ دعوة اللعبة.';}catch(e){$('ah-invite-note').textContent=msg;}};
+  $('ah-create-tournament').onclick=()=>{const names=$('ah-tournament-names').value.split(',').map(s=>s.trim()).filter(Boolean);if(names.length<2){alert('اكتب اسمين على الأقل بينهما فاصلة');return;}const pairs=[];for(let i=0;i<names.length;i+=2)pairs.push(`${names[i]} ⚔️ ${names[i+1]||'تأهل تلقائي'}`);$('ah-bracket').innerHTML=pairs.map((p,i)=>`<div class="ah-item"><span>مباراة ${i+1}</span><b>${escapeHtml(p)}</b></div>`).join('');};
+  const wheelEvents=['⚡ جولة سريعة — اكتب بأسرع ما يمكن','🔥 نقاط مضاعفة على الإجابات النادرة','🎯 تحدي الإجابات الفريدة فقط','🧠 ممنوع الكلمات القصيرة من حرفين','💎 مكافأة شرف لمن يملأ كل الخانات'];
+  $('ah-spin').onclick=async()=>{const ev=wheelEvents[Math.floor(Math.random()*wheelEvents.length)];$('ah-event-result').textContent=ev;state.eventLog.push(ev);save();render();await window.onlineManager?.broadcastEvent?.(ev);};
   document.querySelectorAll('[data-ah-theme]').forEach(b=>b.onclick=()=>applyTheme(b.dataset.ahTheme));
-  let chatUnsubscribe=null,lastChatRoom='';
-  function renderChat(items){const log=$('ah-chat-log');log.innerHTML='';items.forEach(m=>{const div=document.createElement('div');div.className='ah-chat-msg';const name=document.createElement('b');name.textContent=(m.senderName||'لاعب')+': ';const msg=document.createElement('span');msg.textContent=m.text||'';div.append(name,msg);log.appendChild(div);});log.scrollTop=log.scrollHeight;}
-  function refreshChat(){const active=Boolean(window.onlineManager?.isActive());const code=window.onlineManager?.getRoomCode?.()||'';$('ah-chat-state').textContent=active?`متصل بغرفة ${code}`:'اتصل بغرفة أونلاين لبدء المحادثة.';if(active&&code!==lastChatRoom&&window.onlineManager?.listenChat){chatUnsubscribe?.();lastChatRoom=code;chatUnsubscribe=window.onlineManager.listenChat(renderChat);}else if(!active&&lastChatRoom){chatUnsubscribe?.();chatUnsubscribe=null;lastChatRoom='';renderChat([]);}}
-  $('ah-chat-send').onclick=async()=>{const input=$('ah-chat-input'),msg=input.value.trim();if(!msg)return;try{await window.onlineManager.sendChat(msg);input.value='';}catch(e){alert(e.message||'تعذر إرسال الرسالة.');}};$('ah-chat-input').addEventListener('keydown',e=>{if(e.key==='Enter')$('ah-chat-send').click();});
-  setInterval(refreshChat,1200);
-  // مكافأة عند ظهور لوحة نتائج جديدة. تُسجّل مرة واحدة لكل انتقال للنتائج.
-  const scoreboard=$('scoreboard');let wasVisible=scoreboard?.classList.contains('visible')||false;
-  if(scoreboard){new MutationObserver(()=>{const visible=scoreboard.classList.contains('visible');if(visible&&!wasVisible){const scoreEls=[...document.querySelectorAll('[id^="earned-"]')];const score=scoreEls.reduce((sum,el)=>{const m=el.textContent.match(/(\d+) نقطة/);return sum+(m?Number(m[1]):0);},0);state.rounds++;state.bestScore=Math.max(state.bestScore,score);const bannerText=$('winner-banner')?.textContent||'';const myName=window.onlineManager?.getPlayerName?.()||$('player-name-input')?.value?.trim()||'أنت';const isWinner=bannerText.includes(`: ${myName} (`)||bannerText.includes('الفائز في الجولة: أنت')||bannerText.includes('بطل الـ 10 جولات: أنت');if(isWinner){state.wins++;state.streak++;}else if(bannerText.includes('الفائز')||bannerText.includes('تعادل')){state.streak=0;}const today=localDay();if(state.lastDay!==today){state.lastDay=today;state.dailyCount=0;}state.dailyCount++;state.xp+=25;if(state.dailyCount===dailyTarget){state.xp+=50;window.addCoinsToWallet?.(50,'تحدي اليوم');}unlockAchievements();save();render();}wasVisible=visible;}).observe(scoreboard,{attributes:true,attributeFilter:['class']});}
-  applyTheme(state.theme||'violet');unlockAchievements();render();refreshChat();
+  const catNames=window.atobisCatLabels||{boy:'ولد',girl:'بنت',object:'جماد',animal:'حيوان',plant:'نبات',food:'أكلة',country:'بلد'};const catKeys=window.atobisIds||Object.keys(catNames);
+  $('ah-helper-category').innerHTML=catKeys.map((k,i)=>`<option value="${i}">${catNames[k]||k}</option>`).join('');
+  $('ah-suggest').onclick=()=>{const letter=$('letter')?.textContent?.trim()||'ا';const idx=Number($('ah-helper-category').value||0);const list=(window.atobisWords?.[letter]?.[idx])||[];if(!list.length){$('ah-suggestion').textContent='لا يوجد اقتراح جاهز لهذا الحرف.';return;}const word=list[Math.floor(Math.random()*list.length)];$('ah-suggestion').textContent=`💡 ${word}`;$('ah-suggestion-note').textContent=`اقتراح لحرف (${letter}) في فئة (${catNames[catKeys[idx]]||''})`;};
+  let chatUnsub=null, activeChatRoom='';
+  function bindChat(){const code=window.onlineManager?.getRoomCode?.()||'';if(code===activeChatRoom)return;activeChatRoom=code;chatUnsub?.();chatUnsub=null;if(!code||!window.onlineManager?.listenChat){$('ah-chat-state').textContent='اتصل بغرفة أونلاين لبدء المحادثة.';$('ah-chat-log').innerHTML='';return;}$('ah-chat-state').textContent=`متصل بشات الغرفة ${code}`;chatUnsub=window.onlineManager.listenChat(msgs=>{$('ah-chat-log').innerHTML=msgs.map(m=>`<div class="ah-chat-msg"><b>${escapeHtml(m.senderName||'لاعب')}:</b> ${escapeHtml(m.text||'')}</div>`).join('');$('ah-chat-log').scrollTop=$('ah-chat-log').scrollHeight;});}
+  async function sendChatMessage(){const input=$('ah-chat-input');const txt=input.value.trim();if(!txt)return;if(!window.onlineManager?.isActive?.()){alert('انضم لغرفة أونلاين أولاً لإرسال رسالة');return;}await window.onlineManager.sendChat(txt);input.value='';}
+  $('ah-chat-send').onclick=sendChatMessage;$('ah-chat-input').addEventListener('keydown',e=>{if(e.key==='Enter')sendChatMessage();});
+  setInterval(bindChat,900);
+  let lastRoundSig='';
+  function recordCompletedRound(){const banner=$('winner-banner')?.textContent?.trim()||'';if(!banner||banner==='🏆 الفائز في الجولة')return;const sig=banner+'|'+($('standings-grid')?.textContent?.trim()||'');if(sig===lastRoundSig)return;lastRoundSig=sig;let myScore=0,maxScore=0;document.querySelectorAll('#standings-grid .standing-card').forEach(card=>{const pts=Number((card.querySelector('.standing-pts')?.textContent||'0').replace(/[^\d]/g,''))||0;maxScore=Math.max(maxScore,pts);if(card.textContent.includes('أنت'))myScore=pts;});const won=myScore>0&&myScore>=maxScore;state.rounds+=1;state.xp+=30+(won?20:0);state.bestScore=Math.max(state.bestScore,myScore);if(won){state.wins+=1;state.streak+=1;}else{state.streak=0;}if(state.lastDay!==localDay()){state.lastDay=localDay();state.dailyCount=0;}state.dailyCount+=1;if(state.dailyCount===dailyTarget&&typeof window.addCoinsToWallet==='function')window.addCoinsToWallet(50,'إكمال تحدي اليوم');save();unlockAchievements();render();}
+  const sb=$('scoreboard');if(sb)new MutationObserver(()=>{if(sb.classList.contains('visible'))recordCompletedRound();}).observe(sb,{attributes:true,attributeFilter:['class']});
+  applyTheme(state.theme);unlockAchievements();render();
 })();
 </script>
-
 </body>
 </html>
