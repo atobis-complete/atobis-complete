@@ -1925,7 +1925,7 @@
   } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
   // =========================================================================
-  // 1. إعدادات مشروع Firebase Realtime Database
+  // 1. ألصق هنا إعدادات مشروعك من Firebase Console (Project Settings -> Web App)
   // =========================================================================
   const firebaseConfig = {
     apiKey: "AIzaSyD8oflMTjpo-aj54dQurDfX3BrSVSlHssM",
@@ -2081,6 +2081,7 @@
       }
     });
 
+    // حذف اللاعب تلقائياً عند إغلاق الصفحة
     onDisconnect(ref(db, `${roomPath}/players/${myPlayerId}`)).remove();
     enterRoomUI(code);
   }
@@ -2106,24 +2107,7 @@
     }
 
     const playerName = getPlayerName();
-    const roomVal = snap.val() || {};
-    const existingPlayers = roomVal.players || {};
-
-    // منع تكرار نفس الاسم بين لاعبين مختلفين داخل نفس الغرفة
-    const normWantedName = window.normalizeArabic(playerName).toLowerCase();
-    const nameTakenByOther = Object.entries(existingPlayers).some(([pid, p]) => {
-      if (pid === myPlayerId) return false;
-      const pNorm = window.normalizeArabic(p?.name || '').toLowerCase();
-      return pNorm && pNorm === normWantedName;
-    });
-
-    if (nameTakenByOther) {
-      alert(`الاسم "${playerName}" مستخدم بالفعل بواسطة لاعب آخر في هذه الغرفة! اختر اسماً مختلفاً.`);
-      window.playSoundEffect?.('error');
-      return;
-    }
-
-    const existingPlayer = existingPlayers[myPlayerId];
+    const existingPlayer = snap.val()?.players?.[myPlayerId];
 
     await update(ref(db, `${roomPath}/players/${myPlayerId}`), {
       name: playerName,
@@ -2256,6 +2240,7 @@
       const busStartedAt = Number(room.busStartedAt || 0);
 
       if (someoneTriggeredBus && busStartedAt > 0) {
+        // العد التنازلي 10 ثوانٍ أولاً والكتابة متاحة للجميع حتى انتهاء الـ 10 ثوانٍ، ثم تتوقف الكتابة وتظهر النتائج
         const myFinished = Boolean(me?.finished);
         finishBtn.disabled = myFinished;
         clearBtn.disabled = myFinished;
@@ -2326,6 +2311,7 @@
         document.getElementById('finish-round').disabled = true;
         document.getElementById('clear').disabled = true;
 
+        // حفظ أحدث إجابات مكتوبة لأي لاعب لم يضغط بعد قبل حساب النتيجة
         if (db && currentNetworkKey && activeRoomCode) {
           const roomPath = `networkRooms/${currentNetworkKey}/${activeRoomCode}`;
           const snap = await get(ref(db, roomPath));
@@ -2356,6 +2342,7 @@
 
   async function submitMyOnlineAnswers() {
     if (!db || !currentNetworkKey || !activeRoomCode) return;
+    // التحقق من أن اللاعب ملأ كل الخانات الست قبل الضغط على "أتوبيس كومبليت"
     const missingLabels = [];
     const myAnswers = {};
     window.atobisIds.forEach(cat => {
@@ -2380,6 +2367,7 @@
       [`players/${myPlayerId}/typing`]: false
     };
 
+    // إذا لم يضغط أحد من قبل على أتوبيس كومبليت في هذه الجولة، يبدأ العد التنازلي 10 ثواني للجميع
     if (!roomData.busCompletedBy) {
       updates['busCompletedBy'] = myPlayerId;
       updates['busCompletedByName'] = getPlayerName();
@@ -2406,6 +2394,7 @@
     const isHard = window.isHardLetter?.(currentLetter);
     const hardBonusPerCat = isHard ? 3 : 0;
 
+    // حساب النقاط لكل فئة بمقارنة إجابات جميع اللاعبين والتحقق من مطابقة الفئة
     window.atobisIds.forEach((cat, catIdx) => {
       const freq = {};
       const validityMap = {};
@@ -2438,6 +2427,7 @@
       });
     });
 
+    // تطبيق قدرة "تجميد منافس" (-10 نقاط للمنافس) وقدرة "درع الحماية"
     playerIds.forEach(pid => {
       if (playersObj[pid].activePower === 'freeze_rival') {
         playerIds.forEach(otherId => {
@@ -2449,6 +2439,7 @@
     });
 
     const maxPts = Math.max(...playerIds.map(pid => roundScores[pid]));
+    const winnersCount = playerIds.filter(pid => roundScores[pid] === maxPts).length;
 
     const updates = {};
     updates['status'] = 'revealed';
@@ -2481,6 +2472,7 @@
 
     if (entries.length === 0) return;
 
+    // عرض النقاط تحت خانات اللاعب الحالي
     const me = entries.find(e => e.id === myPlayerId);
     if (me) {
       window.atobisIds.forEach(cat => {
@@ -2531,6 +2523,7 @@
       standingsGrid.appendChild(card);
     });
 
+    // جدول مقارنة إجابات جميع اللاعبين
     const historyWrap = document.getElementById('history-wrap');
     const historyTable = document.getElementById('history-table');
     historyWrap.style.display = 'block';
@@ -2556,6 +2549,8 @@
     tfoot += '</tr></tfoot>';
 
     historyTable.innerHTML = thead + tbody + tfoot;
+
+
 
     const myEntry = entries.find(e => e.id === myPlayerId);
     const myCoinsReward = Number(playersObj[myPlayerId]?.earnedCoins || 0);
@@ -2619,32 +2614,7 @@
     await update(roomRef, updates);
   }
 
-  // ربط أزرار الأونلاين ومنع تكرار الاسم عند إنشائه أو تعديله
-  document.getElementById('player-name-input').addEventListener('change', async (e) => {
-    const newName = e.target.value.trim();
-    if (!newName) return;
-    if (db && currentNetworkKey && activeRoomCode) {
-      const snap = await get(ref(db, `networkRooms/${currentNetworkKey}/${activeRoomCode}/players`));
-      const playersObj = snap.val() || {};
-      const normNew = window.normalizeArabic(newName).toLowerCase();
-      const conflict = Object.entries(playersObj).some(([pid, p]) => {
-        if (pid === myPlayerId) return false;
-        return window.normalizeArabic(p?.name || '').toLowerCase() === normNew;
-      });
-      if (conflict) {
-        alert(`الاسم "${newName}" مستخدم بالفعل في الغرفة! اختر اسماً آخر.`);
-        const fallback = localStorage.getItem('atobis_player_name') || ('لاعب_' + myPlayerId.slice(-3));
-        e.target.value = fallback;
-        window.playSoundEffect?.('error');
-        return;
-      }
-      await update(ref(db, `networkRooms/${currentNetworkKey}/${activeRoomCode}/players/${myPlayerId}`), {
-        name: newName
-      });
-    }
-    localStorage.setItem('atobis_player_name', newName);
-  });
-
+  // ربط أزرار الأونلاين
   document.getElementById('create-room-btn').onclick = createOnlineRoom;
   document.getElementById('join-room-btn').onclick = () => {
     joinRoomByCode(document.getElementById('join-code-input').value);
@@ -2660,6 +2630,7 @@
     if (snap.exists()) revealOnlineRoundResults(snap.val());
   };
 
+  // تصدير الدوال ليتفاعل معها كود اللعبة الأساسي
   window.onlineManager = {
     isActive: () => window.currentPlayMode === 'lan' && Boolean(activeRoomCode),
     submitAnswers: submitMyOnlineAnswers,
@@ -4953,6 +4924,51 @@ function isValidCategoryAnswer(rawAns, targetLetter, catIndex, rejectedByPlayers
   }
 
   const normAns = normalizeArabic(ans);
+
+  // فئة البلد لها قاموس مستقل وصارم: لا نقبل أسماء مدن أو كلمات عشوائية.
+  // الأسماء والبدائل مكتوبة بالعربية، والتطبيع يعالج اختلافات الهمزات والتاء المربوطة.
+  if (catIndex === 6) {
+    const countryNames = [
+      'أفغانستان','ألبانيا','الجزائر','أندورا','أنغولا','أنتيغوا وباربودا','الأرجنتين','أرمينيا','أستراليا','النمسا','أذربيجان',
+      'الباهاما','البحرين','بنغلاديش','باربادوس','بيلاروسيا','بلجيكا','بليز','بنين','بوتان','بوليفيا','البوسنة والهرسك','بوتسوانا','البرازيل','بروناي','بلغاريا','بوركينا فاسو','بوروندي',
+      'الرأس الأخضر','كمبوديا','الكاميرون','كندا','أفريقيا الوسطى','تشاد','تشيلي','الصين','كولومبيا','جزر القمر','الكونغو','الكونغو الديمقراطية','كوت ديفوار','تايوان','كوستاريكا','كرواتيا','كوبا','قبرص','التشيك',
+      'الدنمارك','جيبوتي','دومينيكا','جمهورية الدومينيكان',
+      'الإكوادور','مصر','السلفادور','غينيا الاستوائية','إريتريا','إستونيا','إسواتيني','إثيوبيا',
+      'فيجي','فنلندا','فرنسا',
+      'الغابون','غامبيا','جورجيا','ألمانيا','غانا','اليونان','غرينادا','غواتيمالا','غينيا','غينيا بيساو','غيانا',
+      'هايتي','هندوراس','المجر','هنغاريا','آيسلندا','الهند','إندونيسيا','إيران','العراق','أيرلندا','إيطاليا',
+      'جامايكا','اليابان','الأردن',
+      'كازاخستان','كينيا','كيريباتي','الكويت','قيرغيزستان',
+      'لاوس','لاتفيا','لبنان','ليسوتو','ليبيريا','ليبيا','ليختنشتاين','ليتوانيا','لوكسمبورغ',
+      'مدغشقر','مالاوي','ماليزيا','المالديف','مالي','مالطا','جزر مارشال','موريتانيا','موريشيوس','المكسيك','ميكرونيسيا','مولدوفا','موناكو','منغوليا','الجبل الأسود','المغرب','موزمبيق','ميانمار',
+      'ناميبيا','ناورو','نيبال','هولندا','نيوزيلندا','نيكاراغوا','النيجر','نيجيريا','كوريا الشمالية','مقدونيا الشمالية','النرويج',
+      'عمان','باكستان','بالاو','فلسطين','بنما','بابوا غينيا الجديدة','باراغواي','بيرو','الفلبين','بولندا','البرتغال',
+      'قطر',
+      'رومانيا','روسيا','رواندا',
+      'سانت كيتس ونيفيس','سانت لوسيا','سانت فنسنت والغرينادين','ساموا','سان مارينو','ساو تومي وبرينسيب','السعودية','السنغال','صربيا','سيشل','سيراليون','سنغافورة','سلوفاكيا','سلوفينيا','جزر سليمان','الصومال','جنوب أفريقيا','كوريا الجنوبية','جنوب السودان','إسبانيا','سريلانكا','السودان','سورينام','السويد','سويسرا','سوريا',
+      'طاجيكستان','تنزانيا','تايلاند','تيمور الشرقية','توغو','تونغا','ترينيداد وتوباغو','تونس','تركيا','تركمانستان','توفالو',
+      'أوغندا','أوكرانيا','الإمارات','المملكة المتحدة','الولايات المتحدة','أوروغواي','أوزبكستان',
+      'فانواتو','الفاتيكان','فنزويلا','فيتنام',
+      'اليمن','زامبيا','زيمبابوي'
+    ];
+    const countrySet = new Set(countryNames.map(normalizeArabic));
+    const countryAliases = {
+      'امريكا':'الولايات المتحدة', 'الولايات المتحده الامريكيه':'الولايات المتحدة',
+      'بريطانيا':'المملكة المتحدة', 'انجلترا':'المملكة المتحدة',
+      'كوريا':'كوريا الجنوبية', 'روسيا الاتحاديه':'روسيا',
+      'ساحل العاج':'كوت ديفوار', 'كوت ديفوار':'كوت ديفوار',
+      'التشيك':'التشيك', 'جمهوريه التشيك':'التشيك',
+      'جمهوريه الكونغو الديمقراطيه':'الكونغو الديمقراطية', 'الكونغو الديمقراطيه':'الكونغو الديمقراطية',
+      'سوازيلاند':'إسواتيني', 'بورما':'ميانمار', 'مقدونيا':'مقدونيا الشمالية',
+      'فلسطين':'فلسطين', 'تايوان':'تايوان'
+    };
+    Object.entries(countryAliases).forEach(([alias, canonical]) => countrySet.add(normalizeArabic(alias)));
+    if (!countrySet.has(normAns)) {
+      return { valid: false, reason: 'not_in_country_dictionary', inDict: false };
+    }
+    return { valid: true, reason: 'dict_match', inDict: true };
+  }
+
   const dictSet = getNormalizedCategorySet(targetLetter, catIndex);
 
   if (dictSet.has(normAns)) {
@@ -6327,6 +6343,7 @@ switchPlayMode('lan');
   const powersGrid = document.getElementById('powers-grid');
   const powersStatusHint = document.getElementById('powers-status-hint');
 
+  // === 1. محفظة العملات (تُجمع من الفوز أونلاين وتُصرف على القدرات) ===
   let coinsBalance = Number(localStorage.getItem('atobis_coins_wallet') || 0);
   if (Number.isNaN(coinsBalance) || coinsBalance < 0) coinsBalance = 0;
 
@@ -6345,6 +6362,7 @@ switchPlayMode('lan');
     window.setLiveEventText?.(`🪙 حصلت على +${addVal} عملة (${reason || 'مكافأة'}) — رصيدك الآن: ${coinsBalance}`);
   };
 
+  // === 2. القدرات الخاصة (3 قدرات تُشترى بالعملات وتُستخدم مرة واحدة في البطولة) ===
   const POWERS_CATALOG = [
     {
       id: 'freeze_rival',
@@ -6457,14 +6475,14 @@ switchPlayMode('lan');
     if (!meObj) return;
     if (meObj.usedPowers) {
       Object.entries(meObj.usedPowers).forEach(([k, v]) => {
-        if (v) ownedPowers.add(k);
+        if (v) ownedPowers.add(k); saveOwnedPowers();
       });
-      saveOwnedPowers();
     }
     activePowerInRound = meObj.activePower || null;
     renderPowersShop();
   };
 
+  // === 3. تحدي الحروف الصعبة ===
   window.isHardLetter = function(ch) {
     return HARD_LETTERS.has(String(ch || '').trim());
   };
@@ -6480,6 +6498,7 @@ switchPlayMode('lan');
     }
   }
 
+  // === 4. مؤقت اختياري للجولة (45 أو 60 ثانية) ===
   let roundTimerInterval = null;
   let roundSecondsLeft = 0;
 
@@ -6542,6 +6561,7 @@ switchPlayMode('lan');
     };
   }
 
+  // === 5. شريط الأحداث الحي + التفاعلات السريعة ===
   window.setLiveEventText = function(msg) {
     if (liveFeedText && msg) {
       liveFeedText.textContent = `⚡ ${msg}`;
@@ -6573,6 +6593,7 @@ switchPlayMode('lan');
     };
   });
 
+  // === 6. ألقاب وأوسمة نهاية الجولة/البطولة + احتفالية الفوز ===
   window.computeRoundBadges = function(entries, roundLetter) {
     const list = [];
     if (!entries || entries.length === 0) return list;
@@ -6637,6 +6658,8 @@ switchPlayMode('lan');
     }
   };
 
+  // === 7. ربط الإضافات الـ 3 الجديدة (مكافأة كومبليت الكامل، تحدي السرعة، وتأثير نبض الحرف) ===
+  // 1) مكافأة +5 نقاط في الفردي/البوتات عند تعبئة كل خانة بإجابة صحيحة
   const finishBtnEl = document.getElementById('finish-round');
   if (finishBtnEl) {
     finishBtnEl.addEventListener('click', () => {
@@ -6660,10 +6683,14 @@ switchPlayMode('lan');
     }, true);
   }
 
+  // 2) تحدي السرعة: عند الضغط على "أتوبيس كومبليت" يظهر تنبيه فوري للمنافسين في الشريط الحي
+  // 3) مراقبة تغيّر الحرف لتحديث إشارة الحرف الصعب وبدء المؤقت الاختياري
   const letterEl = document.getElementById('letter');
   if (letterEl) {
     const obs = new MutationObserver(() => {
-      updateHardLetterUI();
+      
+
+  updateHardLetterUI();
       if (window.currentPlayMode === 'solo' && Number(roundTimerSelect?.value || 0) > 0) {
         startRoundTimer();
       }
@@ -6686,10 +6713,12 @@ switchPlayMode('lan');
   if (resetSeriesBtnEl) {
     resetSeriesBtnEl.addEventListener('click', () => {
       activePowerInRound = null;
+      activePowerInRound = null;
       renderPowersShop();
     });
   }
 
+  // === 8. قائمة الثلاث شرط (إعدادات كل حاجة) + الألقاب الدائمة ===
   const openDrawerBtn = document.getElementById('open-settings-drawer-btn');
   const closeDrawerBtn = document.getElementById('close-settings-drawer-btn');
   const drawerBackdrop = document.getElementById('settings-drawer-backdrop');
@@ -6760,6 +6789,7 @@ switchPlayMode('lan');
     if (dTimer) dTimer.value = mainTimer.value;
   });
 
+  // الألقاب الدائمة (تُحفظ وتبقى معاك علطول)
   const DEFAULT_PERMANENT_TITLES = [
     '🌟 مبتدئ الأتوبيس',
     '⚡ سريع البديهة',
@@ -6785,14 +6815,8 @@ switchPlayMode('lan');
       chip.onclick = () => {
         equippedTitle = titleText;
         savePermanentTitles();
-        renderPermanentTitlesBar();
-        window.playSoundEffect?.('click');
-        window.setLiveEventText?.(`👑 تم تجهيز لقبك الدائم: ${titleText}`);
-      };
-      box.appendChild(chip);
-    });
-  }
-
+      
+  // ربط الإعدادات السفلية بباقي عناصر التحكم
   const syncPair = (aId, bId) => {
     const a = document.getElementById(aId);
     const b = document.getElementById(bId);
@@ -6818,12 +6842,21 @@ switchPlayMode('lan');
     document.getElementById('hint-word-btn')?.click();
   });
 
+  renderPermanentTitlesBar();
+        window.playSoundEffect?.('click');
+        window.setLiveEventText?.(`👑 تم تجهيز لقبك الدائم: ${titleText}`);
+      };
+      box.appendChild(chip);
+    });
+  }
+
   window.addPermanentTitles = function(newTitles) {
     let added = false;
     (newTitles || []).forEach(raw => {
       const clean = String(raw || '').replace(/^[^ء-ي\w]+\s*/, '').trim();
       const formatted = String(raw || '').trim();
       if (!formatted) return;
+      // Normalize badge text so titles stay clean & permanent
       const existing = [...permanentTitles].find(t => t.includes(clean) && clean.length > 2);
       if (!existing) {
         permanentTitles.add(formatted);
@@ -6849,6 +6882,8 @@ switchPlayMode('lan');
 
   renderPermanentTitlesBar();
 
+
+  // === 9. ليدربورد أكثر 3 معهم فلوس في اللعبة ===
   function renderTopCoinsLeaderboard() {
     const listEl = document.getElementById('top-coins-list');
     const noteEl = document.getElementById('leaderboard-sync-note');
@@ -6857,11 +6892,13 @@ switchPlayMode('lan');
     const myName = (document.getElementById('player-name-input')?.value || localStorage.getItem('atobis_player_name') || 'أنت').trim() || 'أنت';
     const entriesMap = new Map();
 
+    // إضافة اللاعب الحالي برصيده الفعلي
     entriesMap.set('__me__', {
       name: `${myName} (أنت)`,
       coins: coinsBalance
     });
 
+    // إضافة لاعبي الغرفة الأونلاين إن وُجدوا
     if (typeof window.getOnlinePlayersCoinsList === 'function') {
       const onlineList = window.getOnlinePlayersCoinsList();
       onlineList.forEach(p => {
@@ -6879,6 +6916,7 @@ switchPlayMode('lan');
       });
     }
 
+    // إضافة منافسين افتراضيين إذا كان عدد اللاعبين أقل من 3 لإظهار ترتيب أول 3 دائماً
     const fallbackRivals = [
       { id: 'rival_1', name: 'كابتن الحروف', coins: 250 },
       { id: 'rival_2', name: 'ملك الأتوبيس', coins: 120 }
