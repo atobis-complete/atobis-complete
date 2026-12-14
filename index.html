@@ -6287,7 +6287,7 @@ switchPlayMode('lan');
     if (!meObj) return;
     if (meObj.usedPowers) {
       Object.entries(meObj.usedPowers).forEach(([k, v]) => {
-        if (v) usedPowersInSeries.add(k);
+        if (v) ownedPowers.add(k); saveOwnedPowers();
       });
     }
     activePowerInRound = meObj.activePower || null;
@@ -6501,6 +6501,35 @@ switchPlayMode('lan');
   if (letterEl) {
     const obs = new MutationObserver(() => {
       
+
+  updateHardLetterUI();
+      if (window.currentPlayMode === 'solo' && Number(roundTimerSelect?.value || 0) > 0) {
+        startRoundTimer();
+      }
+    });
+    obs.observe(letterEl, { childList: true, characterData: true, subtree: true });
+  }
+
+  const newRoundBtnEl = document.getElementById('new-round');
+  if (newRoundBtnEl) {
+    newRoundBtnEl.addEventListener('click', () => {
+      activePowerInRound = null;
+      renderPowersShop();
+      if (Number(roundTimerSelect?.value || 0) > 0) {
+        startRoundTimer();
+      }
+    });
+  }
+
+  const resetSeriesBtnEl = document.getElementById('reset-series');
+  if (resetSeriesBtnEl) {
+    resetSeriesBtnEl.addEventListener('click', () => {
+      activePowerInRound = null;
+      activePowerInRound = null;
+      renderPowersShop();
+    });
+  }
+
   // === 8. قائمة الثلاث شرط (إعدادات كل حاجة) + الألقاب الدائمة ===
   const openDrawerBtn = document.getElementById('open-settings-drawer-btn');
   const closeDrawerBtn = document.getElementById('close-settings-drawer-btn');
@@ -6637,34 +6666,6 @@ switchPlayMode('lan');
   };
 
   renderPermanentTitlesBar();
-
-  updateHardLetterUI();
-      if (window.currentPlayMode === 'solo' && Number(roundTimerSelect?.value || 0) > 0) {
-        startRoundTimer();
-      }
-    });
-    obs.observe(letterEl, { childList: true, characterData: true, subtree: true });
-  }
-
-  const newRoundBtnEl = document.getElementById('new-round');
-  if (newRoundBtnEl) {
-    newRoundBtnEl.addEventListener('click', () => {
-      activePowerInRound = null;
-      renderPowersShop();
-      if (Number(roundTimerSelect?.value || 0) > 0) {
-        startRoundTimer();
-      }
-    });
-  }
-
-  const resetSeriesBtnEl = document.getElementById('reset-series');
-  if (resetSeriesBtnEl) {
-    resetSeriesBtnEl.addEventListener('click', () => {
-      usedPowersInSeries = new Set();
-      activePowerInRound = null;
-      renderPowersShop();
-    });
-  }
 
   updateHardLetterUI();
   updateCoinsUI();
