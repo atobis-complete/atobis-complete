@@ -1691,6 +1691,13 @@
         <button type="button" class="react-btn" data-react="🔥" title="حماس">🔥</button>
         <button type="button" class="react-btn" data-react="😱" title="مفاجأة">😱</button>
       </div>
+    <!-- شات الغرفة: ظاهر مباشرة تحت أزرار الجولة وليس داخل مركز اللاعب -->
+    <div class="room-chat-panel" id="room-chat-panel">
+      <div class="room-chat-heading"><strong>💬 شات اللاعبين</strong><span class="room-chat-subtitle" id="ah-chat-state">اتصل بغرفة أونلاين لبدء المحادثة.</span></div>
+      <div class="ah-chat-log" id="ah-chat-log" aria-live="polite"></div>
+      <div class="ah-row room-chat-compose"><input id="ah-chat-input" maxlength="180" placeholder="اكتب رسالة للاعبين في الغرفة..."><button class="ah-btn primary" id="ah-chat-send" type="button">إرسال</button></div>
+    </div>
+
     </div>
 
     <div class="letterbox">
@@ -1817,13 +1824,6 @@
       <button class="help" id="force-reveal-btn" style="display:none;">👁️ كشف النتائج للجميع الآن</button>
       <button class="new-round-btn" id="new-round">➡️ الجولة التالية</button>
       <button class="reset-series-btn" id="reset-series" style="display:none;">🔄 إعادة البطولة من البداية</button>
-    </div>
-
-    <!-- شات الغرفة: ظاهر مباشرة تحت أزرار الجولة وليس داخل مركز اللاعب -->
-    <div class="room-chat-panel" id="room-chat-panel">
-      <div class="room-chat-heading"><strong>💬 شات اللاعبين</strong><span class="room-chat-subtitle" id="ah-chat-state">اتصل بغرفة أونلاين لبدء المحادثة.</span></div>
-      <div class="ah-chat-log" id="ah-chat-log" aria-live="polite"></div>
-      <div class="ah-row room-chat-compose"><input id="ah-chat-input" maxlength="180" placeholder="اكتب رسالة للاعبين في الغرفة..."><button class="ah-btn primary" id="ah-chat-send" type="button">إرسال</button></div>
     </div>
 
     <!-- لوحات البوتات المنفصلة -->
@@ -6922,6 +6922,10 @@ switchPlayMode('lan');
 </script>
 
 <style>
+  .live-feed-box { display:flex; flex-direction:column; align-items:stretch; }
+  .live-feed-box .reaction-bar { order:2; }
+  .live-feed-box .room-chat-panel { order:3; width:100%; box-sizing:border-box; margin:10px 0 0; }
+  .live-feed-box .room-chat-heading { margin-bottom:8px; }
   .room-chat-panel{margin:14px 0 18px;padding:14px;background:rgba(16,25,45,.94);border:1px solid #ffffff24;border-radius:15px;box-shadow:0 8px 24px #0003}
   .room-chat-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px;color:#ffeaa7}
   .room-chat-subtitle{font-size:12px;color:#aeb8d2;font-weight:400}
