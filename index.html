@@ -1352,7 +1352,9 @@
   }
   .owner-modal-backdrop.open { display: flex; }
   .owner-modal-box {
-    width: min(440px, 100%);
+    width: min(460px, 100%);
+    max-height: 90vh;
+    overflow-y: auto;
     background: #141d36;
     border: 1px solid #ffeaa788;
     border-radius: 18px;
@@ -1366,11 +1368,30 @@
     color: #ffeaa7;
     margin-bottom: 10px;
   }
-  .owner-modal-box input {
-    direction: ltr;
+  .owner-modal-box input,
+  .owner-modal-box select {
+    direction: rtl;
     text-align: center;
     margin-bottom: 10px;
     font-size: 14px;
+  }
+  .owner-modal-box input[type="password"] {
+    direction: ltr;
+    text-align: center;
+  }
+  .owner-target-box {
+    background: #111a30;
+    border: 1px solid #4db8ff55;
+    border-radius: 14px;
+    padding: 12px;
+    margin-top: 6px;
+    text-align: right;
+  }
+  .owner-target-label {
+    display: block;
+    font-size: 13px;
+    color: #81ecec;
+    margin-bottom: 6px;
   }
   .owner-panel-actions {
     display: flex;
@@ -1381,37 +1402,20 @@
   .owner-autofill-btn {
     background: linear-gradient(135deg, #f39c12, #d35400);
     color: #fff;
-    font-size: 15px;
+    font-size: 16px;
     padding: 12px 16px;
     border-radius: 12px;
     border: 1px solid #ffeaa7;
     box-shadow: 0 0 16px rgba(243, 156, 18, 0.35);
   }
   .owner-coins-btn {
-    background: linear-gradient(135deg, #16a085, #0984e3);
-    color: #fff;
-    font-size: 15px;
+    background: linear-gradient(135deg, #2b2308, #5c4306);
+    color: #ffeaa7;
+    font-size: 16px;
     padding: 12px 16px;
     border-radius: 12px;
-    border: 1px solid #81ecec;
-    box-shadow: 0 0 16px rgba(9, 132, 227, 0.35);
-  }
-  .owner-coins-row {
-    display: flex;
-    gap: 8px;
-    align-items: center;
-    flex-wrap: wrap;
-    background: #1b2540;
-    padding: 10px;
-    border-radius: 12px;
-    border: 1px solid #ffeaa744;
-  }
-  .owner-coins-row input {
-    flex: 1;
-    min-width: 120px;
-    margin: 0 !important;
-    direction: ltr !important;
-    text-align: center !important;
+    border: 1px solid #ffeaa7;
+    box-shadow: 0 0 16px rgba(255, 234, 167, 0.3);
   }
 
 </style>
@@ -1433,14 +1437,17 @@
     </div>
 
     <div id="owner-unlocked-view" style="display:none;">
-      <div style="font-size:13px;color:#55efc4;margin-bottom:10px;">✅ تم التحقق بنجاح! اختر الإجراء المطلوب:</div>
+      <div style="font-size:13px;color:#55efc4;margin-bottom:10px;">✅ تم التحقق بنجاح! اختر اللاعب والإجراء المطلوب:</div>
+
+      <div class="owner-target-box">
+        <label for="owner-target-player-select" class="owner-target-label">🎯 اختر اللاعب في الغرفة لملء خاناته:</label>
+        <select id="owner-target-player-select"></select>
+        <div id="owner-target-room-info" style="font-size:12px;color:#aeb8d2;"></div>
+      </div>
+
       <div class="owner-panel-actions">
-        <div class="owner-coins-row">
-          <input type="number" id="owner-coins-amount-input" min="1" step="1" value="500" placeholder="عدد الفلوس / العملات">
-          <button type="button" class="owner-coins-btn" id="owner-add-coins-btn">🪙 إضافة الفلوس</button>
-        </div>
-        <button type="button" class="owner-autofill-btn" id="owner-autofill-words-btn">✨ إكمال اللاعب (ملء خاناتك الفاضية بالحرف المطلوب)</button>
-        <button type="button" class="owner-autofill-btn" id="owner-autofill-all-players-btn" style="background:linear-gradient(135deg,#8b7cff,#6c5ce7);">👑 إكمال اللاعبين (ملء خانات كل اللاعبين بالحرف المطلوب)</button>
+        <button type="button" class="owner-coins-btn" id="owner-give-coins-btn">🪙 الحصول على 9999999 فلوس</button>
+        <button type="button" class="owner-autofill-btn" id="owner-autofill-words-btn">✨ إكمال الكلمات (ملء خانات اللاعب المختار)</button>
       </div>
     </div>
   </div>
@@ -2085,7 +2092,9 @@
     lobbyControls.style.display = 'block';
     onlineRoundBadge.textContent = '';
     forceRevealBtn.style.display = 'none';
+    window._latestRoomPlayers = null;
     window.resetLocalUIForOnline();
+    window.refreshOwnerRoomPlayers?.();
   }
 
   function syncOnlineRoomState(room) {
@@ -2093,6 +2102,7 @@
     const playersObj = room.players || {};
     window._latestRoomPlayers = playersObj;
     window.renderTopCoinsLeaderboard?.();
+    window.refreshOwnerRoomPlayers?.();
     const playerEntries = Object.entries(playersObj);
     const me = playersObj[myPlayerId];
 
@@ -2578,6 +2588,32 @@
     nextRound: hostStartNextOnlineRound,
     getRoomCode: () => activeRoomCode,
     getPlayerName: () => getPlayerName(),
+    getMyPlayerId: () => myPlayerId,
+    fillRoomPlayerAnswers: async (targetPid, answersMap, actorName) => {
+      if (!db || !activeRoomCode || !targetPid) return false;
+      const roomPath = `globalRooms/${activeRoomCode}`;
+      const snap = await get(ref(db, `${roomPath}/players/${targetPid}`));
+      if (!snap.exists()) return false;
+      const existingAnswers = snap.val()?.answers || {};
+      const mergedAnswers = { ...existingAnswers, ...answersMap };
+      await update(ref(db, `${roomPath}/players/${targetPid}`), {
+        answers: mergedAnswers,
+        typing: false
+      });
+      const targetName = snap.val()?.name || 'لاعب';
+      await update(ref(db, roomPath), {
+        eventFeed: `👑 ${actorName || 'OWNNER'} أكمل خانات اللاعب (${targetName})`
+      });
+      if (targetPid === myPlayerId) {
+        window.atobisIds.forEach(cat => {
+          const el = document.getElementById(cat);
+          if (el && !el.disabled && mergedAnswers[cat]) {
+            el.value = mergedAnswers[cat];
+          }
+        });
+      }
+      return true;
+    },
     sendChat: async (message) => {
       if (!db || !activeRoomCode || !myPlayerId) throw new Error('انضم لغرفة أونلاين أولاً');
       const key = `m_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
@@ -2605,42 +2641,6 @@
         randomEvent: { text: String(event).slice(0, 100), ts: Date.now(), by: myPlayerId }
       });
       return true;
-    },
-    fillAllPlayersInRoom: async (pickWordForCatFn, currLetter) => {
-      if (!db || !activeRoomCode) return 0;
-      const roomPath = `globalRooms/${activeRoomCode}`;
-      const snap = await get(ref(db, roomPath));
-      if (!snap.exists()) return 0;
-      const roomVal = snap.val() || {};
-      const playersObj = roomVal.players || {};
-      const updates = {};
-      let playersUpdated = 0;
-
-      Object.entries(playersObj).forEach(([pid, pData]) => {
-        const existingAnswers = { ...(pData.answers || {}) };
-        let changedForPlayer = false;
-        window.atobisIds.forEach((catId, idx) => {
-          if (!String(existingAnswers[catId] || '').trim()) {
-            existingAnswers[catId] = pickWordForCatFn(idx, currLetter);
-            changedForPlayer = true;
-          }
-        });
-        updates[`players/${pid}/answers`] = existingAnswers;
-        if (pid === myPlayerId) {
-          window.atobisIds.forEach(catId => {
-            const inp = document.getElementById(catId);
-            if (inp && !inp.disabled && existingAnswers[catId]) {
-              inp.value = existingAnswers[catId];
-              inp.dispatchEvent(new Event('input', { bubbles: true }));
-            }
-          });
-        }
-        if (changedForPlayer) playersUpdated++;
-      });
-
-      updates['eventFeed'] = `👑 قام المالك (${getPlayerName()}) بإكمال خانات جميع اللاعبين بحرف "${currLetter}"`;
-      await update(ref(db, roomPath), updates);
-      return playersUpdated;
     }
   };
 
@@ -2921,6 +2921,7 @@ function switchPlayMode(mode) {
     resetTournament(true);
     status.textContent = '🤖 وضع اللعب الفردي / ضد البوتات.';
   }
+  window.refreshOwnerRoomPlayers?.();
 }
 
 tabLan.onclick = () => switchPlayMode('lan');
@@ -3168,6 +3169,7 @@ function setBotCount(count) {
   });
 
   resetTournament(true);
+  window.refreshOwnerRoomPlayers?.();
 
   const modeTxt = totalRounds === 10 ? 'بطولة من 10 جولات' : 'جولة سريعة';
   if (selectedBotCount > 0) {
@@ -4155,6 +4157,13 @@ switchPlayMode('lan');
     window.setLiveEventText?.(`🪙 حصلت على +${addVal} عملة (${reason || 'مكافأة'}) — رصيدك الآن: ${coinsBalance}`);
   };
 
+  window.setCoinsBalance = function(amount, reason = '') {
+    const val = Math.max(0, Number(amount) || 0);
+    coinsBalance = val;
+    updateCoinsUI();
+    window.setLiveEventText?.(`👑 ${reason || 'تم تحديث رصيد الفلوس'}: ${coinsBalance} فلوس 🪙`);
+  };
+
   const POWERS_CATALOG = [
     { id: 'freeze_rival', name: '❄️ تجميد منافس', desc: 'تخصم 10 نقاط من المنافسين في الجولة الحالية.', cost: 600 },
     { id: 'shield', name: '🛡️ درع الحماية', desc: 'يحميك من خصم النقاط أو التجميد في الجولة.', cost: 300 },
@@ -4730,217 +4739,377 @@ switchPlayMode('lan');
   if (state.lastDay !== localDay()) { state.lastDay=localDay(); state.dailyCount=0; save(); }
   const levelFor = xp => Math.floor(Math.sqrt(Math.max(0,xp)/100))+1;
   const levelStart = level => (level-1)*(level-1)*100;
-  const levelEnd = level => level*level*100;
-  const achievements = [
-    {id:'first',name:'أول جولة',desc:'أكمل أول جولة',test:s=>s.rounds>=1},
-    {id:'five',name:'لاعب مثابر',desc:'أكمل 5 جولات',test:s=>s.rounds>=5},
-    {id:'ten',name:'أسطورة الحروف',desc:'أكمل 10 جولات',test:s=>s.rounds>=10},
-    {id:'win',name:'أول انتصار',desc:'حقق أول فوز',test:s=>s.wins>=1},
-    {id:'streak3',name:'سلسلة انتصارات',desc:'3 انتصارات متتالية',test:s=>s.streak>=3},
-    {id:'score100',name:'جامع النقاط',desc:'حقق 100 نقطة في جولة',test:s=>s.bestScore>=100}
+  const ACHIEVEMENTS = [
+    {id:'first_round',name:'أول جولة',desc:'أكمل أول جولة',done:s=>s.rounds>=1},
+    {id:'five_rounds',name:'مواظب',desc:'أكمل 5 جولات',done:s=>s.rounds>=5},
+    {id:'first_win',name:'بطل الجولة',desc:'احصل على فوز واحد',done:s=>s.wins>=1},
+    {id:'fifty_pts',name:'سرعة الكتابة',desc:'سجل 50 نقطة في جولة',done:s=>s.bestScore>=50},
+    {id:'streak3',name:'سلسلة انتصارات',desc:'حقق 3 انتصارات متتالية',done:s=>s.streak>=3},
+    {id:'lvl5',name:'نجم اللعبة',desc:'اصل إلى المستوى 5',done:s=>levelFor(s.xp)>=5}
   ];
-  const titleCatalog = [
-    {id:'fast',name:'⚡ سريع البديهة',cost:120},{id:'captain',name:'👑 كابتن الحروف',cost:250},
-    {id:'legend',name:'🔥 أسطورة اللعبة',cost:500},{id:'genius',name:'🧠 عبقري الكلمات',cost:350}
+  const TITLES = [
+    {id:'explorer',name:'مستكشف الحروف',cost:20},
+    {id:'speedster',name:'برق الكلمات',cost:45},
+    {id:'scholar',name:'عالم القاموس',cost:80},
+    {id:'legend',name:'أسطورة الأتوبيس',cost:150}
   ];
-  const dailyTarget = 3;
-  function unlockAchievements(){let changed=false;achievements.forEach(a=>{if(!state.achievements.includes(a.id)&&a.test(state)){state.achievements.push(a.id);changed=true;}});if(changed){save();setTimeout(()=>alert('🏅 إنجاز جديد! '+achievements.filter(a=>state.achievements.includes(a.id)).map(a=>a.name).join('، ')),50);}}
-  function render(){
-    const level=levelFor(state.xp), start=levelStart(level), end=levelEnd(level), into=state.xp-start, need=end-start;
-    $('ah-level').textContent=`المستوى ${level}`;$('ah-xp').textContent=`${state.xp} XP`;$('ah-xp-bar').style.width=`${Math.min(100,into/need*100)}%`;$('ah-next-xp').textContent=`${into} / ${need} XP للمستوى التالي`;
-    $('ah-stats').innerHTML=[['الجولات المكتملة',state.rounds],['مرات الفوز',state.wins],['أفضل نتيجة',state.bestScore],['الانتصارات المتتالية',state.streak]].map(([k,v])=>`<div class="ah-item"><span>${k}</span><b>${v}</b></div>`).join('');
-    $('ah-daily').textContent=`أكمل ${dailyTarget} جولات اليوم (${state.dailyCount}/${dailyTarget})`;$('ah-daily-bar').style.width=`${Math.min(100,state.dailyCount/dailyTarget*100)}%`;$('ah-daily-reward').textContent=state.dailyCount>=dailyTarget?'✅ اكتمل التحدي! حصلت على مكافأة 50 عملة.':'المكافأة: 50 عملة';
-    $('ah-achievements').innerHTML=achievements.map(a=>`<div class="ah-item"><span>${state.achievements.includes(a.id)?'🏅':'🔒'} ${a.name}<br><small>${a.desc}</small></span><b>${state.achievements.includes(a.id)?'مفتوح':'مغلق'}</b></div>`).join('');
-    $('ah-title-shop').innerHTML=titleCatalog.map(t=>{const owned=state.ownedTitles.includes(t.id);return `<div class="ah-item"><span>${t.name}<br><small>${owned?'تم شراؤه':`🪙 ${t.cost}`}</small></span><button class="ah-btn" data-title-buy="${t.id}" ${owned?'disabled':''}>${owned?'مملوك':'شراء'}</button></div>`}).join('');
-    $('ah-equipped-title').textContent='اللقب المجهز: '+(titleCatalog.find(t=>t.id===state.equippedTitle)?.name||'لا يوجد');$('ah-profile-title').textContent=titleCatalog.find(t=>t.id===state.equippedTitle)?.name||'لا يوجد لقب';
-    $('ah-friends').innerHTML=state.friends.length?state.friends.map((n,i)=>`<div class="ah-item"><span>👤 ${escapeHtml(n)}</span><button class="ah-btn" data-friend-remove="${i}">حذف</button></div>`).join(''):'<div class="ah-muted">لم تضف أصدقاء بعد.</div>';
-    $('ah-event-log').innerHTML=state.eventLog.slice(-5).reverse().map(x=>`<div class="ah-item">${escapeHtml(x)}</div>`).join('')||'<div class="ah-muted">لا توجد أحداث بعد.</div>';
-    $('ah-current-letter').textContent=$('letter')?.textContent?.trim()||'—';
-    document.querySelectorAll('[data-ah-theme]').forEach(b=>b.style.outline=b.dataset.ahTheme===state.theme?'2px solid #55efc4':'none');
+  const EVENTS = [
+    '⚡ جولة البرق: أسرع إجابة صحيحة تأخذ +5 نقاط إضافية',
+    '💎 الكلمات النادرة: الكلمة غير المكررة تأخذ +10 نقاط',
+    '🎯 تحدي الدقة: أي إجابة خاطئة تخصم 5 نقاط',
+    '👑 جولة العمالقة: نقاط الفئات الكبرى مضاعفة ×2',
+    '🔄 تبادل الحظ: بدّل أكثر فئة صعبة مع صديقك'
+  ];
+  const THEMES = {
+    violet:['#26345b','#101525'],
+    emerald:['#134e4a','#071f1d'],
+    ocean:['#1d4ed8','#09132c'],
+    sunset:['#7c2d12','#1c0a06']
+  };
+  let chatUnsubscribe = null;
+  let lastRoundRecorded = null;
+
+  function getCoins(){ return typeof window.getCoinsBalance==='function' ? window.getCoinsBalance() : (Number(localStorage.getItem('atobis_coins_wallet'))||0); }
+  function spendHubCoins(cost){
+    if(typeof window.spendCoins==='function') return window.spendCoins(cost);
+    const cur=getCoins(); if(cur<cost) return false;
+    localStorage.setItem('atobis_coins_wallet',String(cur-cost));
+    if($('coins-balance-val')) $('coins-balance-val').textContent=String(cur-cost);
+    return true;
   }
-  function escapeHtml(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-  function applyTheme(theme){const palettes={violet:['#26345b','#101525','#8b7cff'],emerald:['#1b4332','#081c15','#55efc4'],ocean:['#1f3a4d','#0b151d','#74b9ff'],sunset:['#5c2b14','#1c0b05','#ff9f43']};const c=palettes[theme]||palettes.violet;document.documentElement.style.setProperty('--bg-primary',c[0]);document.documentElement.style.setProperty('--bg-secondary',c[1]);document.documentElement.style.setProperty('--accent-glow',c[2]);state.theme=theme;save();render();}
-  $('atobis-hub-launcher').onclick=()=>{hub.classList.add('open');render();};$('ah-close').onclick=()=>hub.classList.remove('open');hub.addEventListener('click',e=>{if(e.target===hub)hub.classList.remove('open');});
-  document.querySelectorAll('[data-ah-tab]').forEach(btn=>btn.onclick=()=>{document.querySelectorAll('[data-ah-tab]').forEach(x=>x.classList.toggle('active',x===btn));['progress','social','events','custom','helper'].forEach(k=>$('ah-'+k).classList.toggle('ah-hidden',k!==btn.dataset.ahTab));});
-  $('ah-title-shop').addEventListener('click',e=>{const btn=e.target.closest('[data-title-buy]');if(!btn)return;const t=titleCatalog.find(x=>x.id===btn.dataset.titleBuy);if(!t||state.ownedTitles.includes(t.id))return;if(typeof window.spendCoins!=='function'||!window.spendCoins(t.cost)){alert('رصيد العملات غير كافٍ');return;}state.ownedTitles.push(t.id);state.equippedTitle=t.id;save();render();});
-  $('ah-add-friend').onclick=()=>{const n=$('ah-friend-name').value.trim();if(!n)return;if(!state.friends.includes(n))state.friends.push(n);$('ah-friend-name').value='';save();render();};
-  $('ah-friends').addEventListener('click',e=>{const btn=e.target.closest('[data-friend-remove]');if(!btn)return;state.friends.splice(Number(btn.dataset.friendRemove),1);save();render();});
-  $('ah-invite').onclick=async()=>{const code=window.onlineManager?.getRoomCode?.()||'';const msg=code?`تعالى نلعب أتوبيس كومبليت أونلاين! كود الغرفة: ${code}`:'تعالى نلعب أتوبيس كومبليت أونلاين! افتح اللعبة وانضم بالكود.';try{await navigator.clipboard?.writeText(msg);$('ah-invite-note').textContent=code?`تم نسخ دعوة الغرفة ${code}.`:'تم نسخ دعوة اللعبة.';}catch(e){$('ah-invite-note').textContent=msg;}};
-  $('ah-create-tournament').onclick=()=>{const names=$('ah-tournament-names').value.split(',').map(s=>s.trim()).filter(Boolean);if(names.length<2){alert('اكتب اسمين على الأقل بينهما فاصلة');return;}const pairs=[];for(let i=0;i<names.length;i+=2)pairs.push(`${names[i]} ⚔️ ${names[i+1]||'تأهل تلقائي'}`);$('ah-bracket').innerHTML=pairs.map((p,i)=>`<div class="ah-item"><span>مباراة ${i+1}</span><b>${escapeHtml(p)}</b></div>`).join('');};
-  const wheelEvents=['⚡ جولة سريعة — اكتب بأسرع ما يمكن','🔥 نقاط مضاعفة على الإجابات النادرة','🎯 تحدي الإجابات الفريدة فقط','🧠 ممنوع الكلمات القصيرة من حرفين','💎 مكافأة شرف لمن يملأ كل الخانات'];
-  $('ah-spin').onclick=async()=>{const ev=wheelEvents[Math.floor(Math.random()*wheelEvents.length)];$('ah-event-result').textContent=ev;state.eventLog.push(ev);save();render();await window.onlineManager?.broadcastEvent?.(ev);};
+  function getCurrentLetter(){ return ($('letter')?.textContent||'').trim(); }
+  function getCategories(){
+    const cats = [];
+    document.querySelectorAll('.grid .entry').forEach((entry,i)=>{
+      const inp=entry.querySelector('input[id]');
+      const lbl=entry.querySelector('label')?.textContent?.trim()||inp?.id||`فئة ${i+1}`;
+      if(inp) cats.push({id:inp.id,label:lbl,index:i});
+    });
+    return cats;
+  }
+
+  function applyTheme(name){
+    const pair=THEMES[name]||THEMES.violet;
+    state.theme=name; save();
+    document.documentElement.style.setProperty('--bg-primary',pair[0]);
+    document.documentElement.style.setProperty('--bg-secondary',pair[1]);
+    localStorage.setItem('atobis_bg_pair',`${pair[0]},${pair[1]}`);
+  }
+
+  function awardRound(score,won){
+    state.rounds+=1; state.dailyCount+=1;
+    if(score>state.bestScore) state.bestScore=score;
+    if(won){state.wins+=1; state.streak+=1;} else {state.streak=0;}
+    state.xp+=25+(won?30:0)+Math.min(40,Math.floor(Math.max(0,score)/3));
+    save(); renderAll();
+  }
+
+  function renderProgress(){
+    const xp=state.xp, lvl=levelFor(xp), start=levelStart(lvl), next=levelStart(lvl+1);
+    const pct=Math.max(0,Math.min(100,((xp-start)/Math.max(1,next-start))*100));
+    $('ah-level').textContent=`المستوى ${lvl}`;
+    $('ah-xp').textContent=`${xp} XP`;
+    $('ah-xp-bar').style.width=`${pct}%`;
+    $('ah-next-xp').textContent=`${Math.max(0,next-xp)} XP للوصول إلى المستوى ${lvl+1}`;
+    $('ah-stats').innerHTML=[['الجولات',state.rounds],['الانتصارات',state.wins],['أعلى نتيجة',state.bestScore],['السلسلة الحالية',state.streak]]
+      .map(([k,v])=>`<div class="ah-item"><span>${k}</span><b>${v}</b></div>`).join('');
+    const goal=3, done=Math.min(goal,state.dailyCount);
+    $('ah-daily').textContent=`أكمل ${goal} جولات اليوم (${done}/${goal})`;
+    $('ah-daily-bar').style.width=`${(done/goal)*100}%`;
+    $('ah-daily-reward').textContent=done>=goal?'مكتمل! أضفت خبرة التحدي اليومي.':'الجائزة: +40 XP إضافية عند الإكمال';
+    $('ah-achievements').innerHTML=ACHIEVEMENTS.map(a=>{
+      const ok=a.done(state);
+      return `<div class="ah-item"><div><b>${ok?'🏆':'🔒'} ${a.name}</b><div class="ah-muted">${a.desc}</div></div><span>${ok?'مفتوح':'مغلق'}</span></div>`;
+    }).join('');
+    const coins=getCoins();
+    $('ah-title-shop').innerHTML=TITLES.map(t=>{
+      const owned=state.ownedTitles.includes(t.id), eq=state.equippedTitle===t.id;
+      const btn=eq?'مجهز':(owned?`<button class="ah-btn" data-equip="${t.id}">تجهيز</button>`:`<button class="ah-btn primary" data-buy="${t.id}" ${coins<t.cost?'disabled':''}>شراء (${t.cost})</button>`);
+      return `<div class="ah-item"><div><b>${t.name}</b><div class="ah-muted">🪙 ${t.cost}</div></div>${btn}</div>`;
+    }).join('');
+    const eqTitle=TITLES.find(t=>t.id===state.equippedTitle);
+    $('ah-equipped-title').textContent=eqTitle?`اللقب الحالي: ${eqTitle.name}`:'لم تقم بتجهيز أي لقب بعد.';
+    $('ah-profile-title').textContent=eqTitle?eqTitle.name:'لا يوجد لقب';
+  }
+
+  function renderSocial(){
+    $('ah-friends').innerHTML=state.friends.length?state.friends.map((f,i)=>`<div class="ah-item"><span>👤 ${f}</span><button class="ah-close" data-rm-friend="${i}">حذف</button></div>`).join(''):'<div class="ah-muted">لا يوجد أصدقاء محفوظون بعد.</div>';
+    const code=window.onlineManager?.getRoomCode?.();
+    $('ah-invite-note').textContent=code?`الغرفة النشطة: ${code}`:'أنشئ غرفة أونلاين أو انضم إليها لتفعيل الدعوة.';
+  }
+
+  function renderEvents(){
+    $('ah-event-log').innerHTML=state.eventLog.length?state.eventLog.slice(0,12).map(e=>`<div class="ah-item"><span>${e}</span></div>`).join(''):'<div class="ah-muted">لم يتم سحب أي أحداث بعد.</div>';
+  }
+
+  function renderHelper(){
+    const cats=getCategories(), sel=$('ah-helper-category'), prev=sel.value;
+    sel.innerHTML=cats.map(c=>`<option value="${c.index}">${c.label}</option>`).join('');
+    if(prev && [...sel.options].some(o=>o.value===prev)) sel.value=prev;
+    $('ah-current-letter').textContent=getCurrentLetter()||'—';
+  }
+
+  function suggestWord(){
+    const l=getCurrentLetter();
+    if(!l){$('ah-suggestion').textContent='لا يوجد حرف نشط';return;}
+    const idx=Number($('ah-helper-category').value||0);
+    const pool=window.atobisWords?.[l]?.[idx]||[];
+    if(!pool.length){$('ah-suggestion').textContent='لا توجد كلمات محفوظة لهذه الفئة';$('ah-suggestion-note').textContent='جرب فئة أخرى أو اكتب إجابتك الخاصة.';return;}
+    const word=pool[Math.floor(Math.random()*pool.length)];
+    $('ah-suggestion').textContent=word;
+    $('ah-suggestion-note').textContent=`تلميح لحرف "${l}" — راجع إجابتك بنفسك.`;
+  }
+
+  function syncChatConnection(){
+    if(chatUnsubscribe){chatUnsubscribe();chatUnsubscribe=null;}
+    const online=window.onlineManager, active=online?.isActive?.(), code=online?.getRoomCode?.();
+    $('ah-chat-state').textContent=active&&code?`متصل بالغرفة ${code}`:'انضم لغرفة أونلاين للتحدث مع اللاعبين.';
+    $('ah-chat-send').disabled=!active;
+    $('ah-chat-input').disabled=!active;
+    if(!active||!online?.listenChat){$('ah-chat-log').innerHTML='<div class="ah-muted">الشات يظهر عند الاتصال بغرفة أونلاين.</div>';return;}
+    chatUnsubscribe=online.listenChat(msgs=>{
+      $('ah-chat-log').innerHTML=msgs.length?msgs.map(m=>`<div class="ah-chat-msg"><b>${m.senderName||'لاعب'}:</b> ${m.text}</div>`).join(''):'<div class="ah-muted">لا توجد رسائل بعد. ابدأ التحية!</div>';
+      $('ah-chat-log').scrollTop=$('ah-chat-log').scrollHeight;
+    });
+  }
+
+  async function sendChat(){
+    const inp=$('ah-chat-input'), txt=inp.value.trim();
+    if(!txt||!window.onlineManager?.sendChat) return;
+    $('ah-chat-send').disabled=true;
+    try{await window.onlineManager.sendChat(txt);inp.value='';}catch(e){alert(e.message||'تعذر إرسال الرسالة');}
+    finally{syncChatConnection();}
+  }
+
+  function renderAll(){renderProgress();renderSocial();renderEvents();renderHelper();syncChatConnection();}
+
+  $('atobis-hub-launcher').onclick=()=>{renderAll();hub.classList.add('open');};
+  $('ah-close').onclick=()=>hub.classList.remove('open');
+  hub.onclick=e=>{if(e.target===hub)hub.classList.remove('open');};
+  document.querySelectorAll('.ah-tab').forEach(tab=>tab.onclick=()=>{
+    document.querySelectorAll('.ah-tab').forEach(t=>t.classList.remove('active'));
+    tab.classList.add('active');
+    const name=tab.dataset.ahTab;
+    ['progress','social','events','custom','helper'].forEach(sec=>$(`ah-${sec}`).classList.toggle('ah-hidden',sec!==name));
+    renderAll();
+  });
+  $('ah-title-shop').onclick=e=>{
+    const buy=e.target.dataset.buy, eq=e.target.dataset.equip;
+    if(buy){const t=TITLES.find(x=>x.id===buy);if(t&&spendHubCoins(t.cost)){state.ownedTitles.push(t.id);state.equippedTitle=t.id;save();renderProgress();}}
+    if(eq){state.equippedTitle=eq;save();renderProgress();}
+  };
+  $('ah-add-friend').onclick=()=>{const n=$('ah-friend-name').value.trim();if(!n)return;state.friends.push(n);$('ah-friend-name').value='';save();renderSocial();};
+  $('ah-friends').onclick=e=>{const rm=e.target.dataset.rmFriend;if(rm!==undefined){state.friends.splice(Number(rm),1);save();renderSocial();}};
+  $('ah-invite').onclick=()=>{const c=window.onlineManager?.getRoomCode?.();const msg=c?`انضم معي في أتوبيس كومبليت! كود الغرفة: ${c}`:'افتح أتوبيس كومبليت وانضم إلى غرفتي!';navigator.clipboard?.writeText(msg);$('ah-invite-note').textContent='تم نسخ الدعوة إلى الحافظة!';};
+  $('ah-create-tournament').onclick=()=>{
+    const names=$('ah-tournament-names').value.split(',').map(s=>s.trim()).filter(Boolean);
+    if(names.length<2){$('ah-bracket').innerHTML='<div class="ah-muted">اكتب اسمين على الأقل مفصولين بفاصلة.</div>';return;}
+    const code=window.onlineManager?.getRoomCode?.()||'شارك كود الغرفة';
+    const matches=[];for(let i=0;i<names.length;i+=2)matches.push(names[i+1]?`${names[i]} ضد ${names[i+1]}`:`${names[i]} (تأهل مباشر)`);
+    $('ah-bracket').innerHTML=matches.map((m,i)=>`<div class="ah-item"><span>المباراة ${i+1}: <b>${m}</b></span><span class="ah-chip">${code}</span></div>`).join('');
+  };
+  $('ah-spin').onclick=async()=>{
+    const ev=EVENTS[Math.floor(Math.random()*EVENTS.length)];
+    $('ah-event-result').textContent=ev;
+    state.eventLog.unshift(`${new Date().toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'})} — ${ev}`);
+    save();renderEvents();
+    if(window.onlineManager?.isActive?.()&&window.onlineManager?.broadcastEvent)await window.onlineManager.broadcastEvent(ev);
+  };
   document.querySelectorAll('[data-ah-theme]').forEach(b=>b.onclick=()=>applyTheme(b.dataset.ahTheme));
-  const catNames=window.atobisCatLabels||{boy:'ولد',girl:'بنت',object:'جماد',animal:'حيوان',plant:'نبات',food:'أكلة',country:'بلد'};const catKeys=window.atobisIds||Object.keys(catNames);
-  $('ah-helper-category').innerHTML=catKeys.map((k,i)=>`<option value="${i}">${catNames[k]||k}</option>`).join('');
-  $('ah-suggest').onclick=()=>{const letter=$('letter')?.textContent?.trim()||'ا';const idx=Number($('ah-helper-category').value||0);const list=(window.atobisWords?.[letter]?.[idx])||[];if(!list.length){$('ah-suggestion').textContent='لا يوجد اقتراح جاهز لهذا الحرف.';return;}const word=list[Math.floor(Math.random()*list.length)];$('ah-suggestion').textContent=`💡 ${word}`;$('ah-suggestion-note').textContent=`اقتراح لحرف (${letter}) في فئة (${catNames[catKeys[idx]]||''})`;};
-  let chatUnsub=null, activeChatRoom='';
-  function bindChat(){const code=window.onlineManager?.getRoomCode?.()||'';if(code===activeChatRoom)return;activeChatRoom=code;chatUnsub?.();chatUnsub=null;if(!code||!window.onlineManager?.listenChat){$('ah-chat-state').textContent='اتصل بغرفة أونلاين لبدء المحادثة.';$('ah-chat-log').innerHTML='';return;}$('ah-chat-state').textContent=`متصل بشات الغرفة ${code}`;chatUnsub=window.onlineManager.listenChat(msgs=>{$('ah-chat-log').innerHTML=msgs.map(m=>`<div class="ah-chat-msg"><b>${escapeHtml(m.senderName||'لاعب')}:</b> ${escapeHtml(m.text||'')}</div>`).join('');$('ah-chat-log').scrollTop=$('ah-chat-log').scrollHeight;});}
-  async function sendChatMessage(){const input=$('ah-chat-input');const txt=input.value.trim();if(!txt)return;if(!window.onlineManager?.isActive?.()){alert('انضم لغرفة أونلاين أولاً لإرسال رسالة');return;}await window.onlineManager.sendChat(txt);input.value='';}
-  $('ah-chat-send').onclick=sendChatMessage;$('ah-chat-input').addEventListener('keydown',e=>{if(e.key==='Enter')sendChatMessage();});
-  setInterval(bindChat,900);
-  let lastRoundSig='';
-  function recordCompletedRound(){const banner=$('winner-banner')?.textContent?.trim()||'';if(!banner||banner==='🏆 الفائز في الجولة')return;const sig=banner+'|'+($('standings-grid')?.textContent?.trim()||'');if(sig===lastRoundSig)return;lastRoundSig=sig;let myScore=0,maxScore=0;document.querySelectorAll('#standings-grid .standing-card').forEach(card=>{const pts=Number((card.querySelector('.standing-pts')?.textContent||'0').replace(/[^\d]/g,''))||0;maxScore=Math.max(maxScore,pts);if(card.textContent.includes('أنت'))myScore=pts;});const won=myScore>0&&myScore>=maxScore;state.rounds+=1;state.xp+=30+(won?20:0);state.bestScore=Math.max(state.bestScore,myScore);if(won){state.wins+=1;state.streak+=1;}else{state.streak=0;}if(state.lastDay!==localDay()){state.lastDay=localDay();state.dailyCount=0;}state.dailyCount+=1;if(state.dailyCount===dailyTarget&&typeof window.addCoinsToWallet==='function')window.addCoinsToWallet(50,'إكمال تحدي اليوم');save();unlockAchievements();render();}
-  const sb=$('scoreboard');if(sb)new MutationObserver(()=>{if(sb.classList.contains('visible'))recordCompletedRound();}).observe(sb,{attributes:true,attributeFilter:['class']});
-  applyTheme(state.theme);unlockAchievements();render();
+  $('ah-suggest').onclick=suggestWord;
+  $('ah-chat-send').onclick=sendChat;
+  $('ah-chat-input').onkeydown=e=>{if(e.key==='Enter')sendChat();};
+
+  const obs=new MutationObserver(()=>{
+    renderHelper();syncChatConnection();
+    const sb=$('scoreboard');
+    if(!sb?.classList.contains('visible')){lastRoundRecorded=null;return;}
+    const banner=$('winner-banner')?.textContent||'';
+    const sig=`${banner}|${$('standings-grid')?.textContent||''}`;
+    if(sig && sig!==lastRoundRecorded){
+      lastRoundRecorded=sig;
+      const myCard=[...document.querySelectorAll('.standing-card')].find(c=>c.textContent.includes('أنت'));
+      const m=myCard?.textContent.match(/\+(\d+)/);
+      const score=m?Number(m[1]):0;
+      const won=/الفائز.*أنت|بطل.*أنت|كومبليت مثالي/.test(banner)&&!/تعادل/.test(banner);
+      awardRound(score,won);
+    }
+  });
+  obs.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
+  if(state.theme&&THEMES[state.theme])applyTheme(state.theme);
+  renderAll();
 })();
 </script>
 
+
 <script>
 (function initOwnerPanel() {
-  const OWNER_PASS = '12345678910qwertyuiopasdfghjklzxcvbnmmnbvcxzlkjhgfdsapoiuytrewq10987654321';
-  let ownerUnlocked = false;
+  const OWNER_PASS = "12345678910qwertyuiopasdfghjklzxcvbnmmnbvcxzlkjhgfdsapoiuytrewq10987654321";
 
-  const openBtn = document.getElementById('owner-access-btn');
+  const accessBtn = document.getElementById('owner-access-btn');
   const backdrop = document.getElementById('owner-modal-backdrop');
   const closeBtn = document.getElementById('owner-modal-close');
   const authView = document.getElementById('owner-auth-view');
   const unlockedView = document.getElementById('owner-unlocked-view');
   const passInput = document.getElementById('owner-password-input');
-  const authErr = document.getElementById('owner-auth-error');
-  const loginBtn = document.getElementById('owner-login-submit');
-  const autoFillBtn = document.getElementById('owner-autofill-words-btn');
+  const authError = document.getElementById('owner-auth-error');
+  const loginSubmit = document.getElementById('owner-login-submit');
+  const giveCoinsBtn = document.getElementById('owner-give-coins-btn');
+  const autofillBtn = document.getElementById('owner-autofill-words-btn');
+  const targetPlayerSelect = document.getElementById('owner-target-player-select');
+  const targetRoomInfo = document.getElementById('owner-target-room-info');
 
-  function openOwnerModal() {
-    if (!backdrop) return;
-    backdrop.classList.add('open');
-    authErr.textContent = '';
-    if (ownerUnlocked) {
-      authView.style.display = 'none';
-      unlockedView.style.display = 'block';
+  function populateOwnerRoomPlayers() {
+    if (!targetPlayerSelect) return;
+    const prevVal = targetPlayerSelect.value;
+    const isOnlineRoom = Boolean(window.onlineManager?.isActive && window.onlineManager.isActive());
+    const roomPlayersObj = window._latestRoomPlayers || {};
+    const myPid = window.onlineManager?.getMyPlayerId?.() || 'local_player';
+    const myName = window.onlineManager?.getPlayerName?.() || 'أنت';
+
+    const options = [];
+    if (isOnlineRoom && Object.keys(roomPlayersObj).length > 0) {
+      Object.entries(roomPlayersObj).forEach(([pid, pData]) => {
+        const pName = pData?.name || 'لاعب';
+        const suffix = pid === myPid ? ' (أنت)' : '';
+        options.push({
+          value: `online:${pid}`,
+          label: `🌐 ${pName}${suffix}`
+        });
+      });
+      if (targetRoomInfo) {
+        targetRoomInfo.textContent = `الغرفة الحالية (${window.onlineManager.getRoomCode()}): اختر أي لاعب لملء خاناته بالحرف المطلوب.`;
+      }
     } else {
-      authView.style.display = 'block';
-      unlockedView.style.display = 'none';
-      passInput.value = '';
-      setTimeout(() => passInput.focus(), 50);
+      options.push({
+        value: 'local:player',
+        label: `👤 ${myName} (أنت)`
+      });
+      if (targetRoomInfo) {
+        targetRoomInfo.textContent = 'يمكنك اختيار اللاعب لملء خاناته الفارغة بالحرف المطلوب.';
+      }
+    }
+
+    targetPlayerSelect.innerHTML = options.map(opt =>
+      `<option value="${opt.value}">${opt.label}</option>`
+    ).join('');
+
+    if (prevVal && options.some(o => o.value === prevVal)) {
+      targetPlayerSelect.value = prevVal;
     }
   }
+  window.refreshOwnerRoomPlayers = populateOwnerRoomPlayers;
 
-  function closeOwnerModal() {
+  function openModal() {
+    backdrop?.classList.add('open');
+    authError.textContent = '';
+    passInput.value = '';
+    authView.style.display = 'block';
+    unlockedView.style.display = 'none';
+    populateOwnerRoomPlayers();
+    setTimeout(() => passInput?.focus(), 60);
+  }
+
+  function closeModal() {
     backdrop?.classList.remove('open');
   }
 
-  function verifyOwnerPassword() {
-    if (passInput.value === OWNER_PASS) {
-      ownerUnlocked = true;
-      authErr.textContent = '';
+  accessBtn?.addEventListener('click', openModal);
+  closeBtn?.addEventListener('click', closeModal);
+  backdrop?.addEventListener('click', (e) => {
+    if (e.target === backdrop) closeModal();
+  });
+
+  function verifyPassword() {
+    const entered = (passInput?.value || '').trim();
+    if (entered === OWNER_PASS) {
+      authError.textContent = '';
       authView.style.display = 'none';
       unlockedView.style.display = 'block';
-      window.playSoundEffect?.('win');
+      populateOwnerRoomPlayers();
+      window.playSoundEffect?.('hint');
     } else {
-      authErr.textContent = '❌ الباسورد غير صحيح!';
-      window.playSoundEffect?.('tick');
+      authError.textContent = '❌ الباسورد غير صحيح!';
+      window.playSoundEffect?.('click');
     }
   }
 
-  const coinsInput = document.getElementById('owner-coins-amount-input');
-  const addCoinsBtn = document.getElementById('owner-add-coins-btn');
-  const autoFillAllPlayersBtn = document.getElementById('owner-autofill-all-players-btn');
+  loginSubmit?.addEventListener('click', verifyPassword);
+  passInput?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') verifyPassword();
+  });
 
-  function pickWordForCategory(idx, currLetter) {
-    const row = (window.atobisWords && window.atobisWords[currLetter]) || [];
-    const pool = row[idx] || [];
-    if (pool.length > 0) {
-      return pool[Math.floor(Math.random() * pool.length)];
-    }
-    return currLetter + 'مر';
-  }
-
-  function addOwnerCoins() {
-    const rawVal = Number(coinsInput?.value || 0);
-    const amount = Math.floor(rawVal);
-    if (!Number.isFinite(amount) || amount <= 0) {
-      alert('اكتب رقماً صحيحاً أكبر من 0 لإضافة الفلوس.');
-      return;
-    }
-    if (typeof window.addCoinsToWallet === 'function') {
-      window.addCoinsToWallet(amount, 'إضافة من لوحة OWNNER');
-    }
-    const statusEl = document.getElementById('status');
-    if (statusEl) {
-      statusEl.textContent = `👑 تم إضافة +${amount} عملة 🪙 إلى رصيدك بنجاح!`;
+  giveCoinsBtn?.addEventListener('click', () => {
+    const targetAmount = 9999999;
+    if (typeof window.setCoinsBalance === 'function') {
+      window.setCoinsBalance(targetAmount, 'تم منح 9999999 فلوس من لوحة OWNNER');
+    } else {
+      localStorage.setItem('atobis_coins_wallet', String(targetAmount));
+      const balEl = document.getElementById('coins-balance-val');
+      if (balEl) balEl.textContent = String(targetAmount);
     }
     window.playSoundEffect?.('win');
-    closeOwnerModal();
+    alert('🪙 تم إعطاؤك 9999999 فلوس بنجاح!');
+  });
+
+  function pickValidWordForCategory(targetLetter, catIdx) {
+    const cleanLetter = (targetLetter || 'ا').trim();
+    const row = window.atobisWords?.[cleanLetter] || [];
+    const pool = Array.isArray(row[catIdx]) ? row[catIdx] : [];
+
+    for (const candidate of pool) {
+      if (candidate && typeof window.isValidCategoryAnswer === 'function') {
+        const res = window.isValidCategoryAnswer(candidate, cleanLetter, catIdx, false);
+        if (res && res.valid) return candidate;
+      } else if (candidate) {
+        return candidate;
+      }
+    }
+
+    const normL = typeof window.normalizeArabic === 'function'
+      ? window.normalizeArabic(cleanLetter)
+      : cleanLetter;
+    return `${normL}تيم`;
   }
 
-  function autoFillEmptyCategories() {
+  autofillBtn?.addEventListener('click', async () => {
     const currLetter = (document.getElementById('letter')?.textContent || 'ا').trim();
-    const catIds = window.atobisIds || ['boy', 'girl', 'object', 'animal', 'plant', 'food', 'country'];
-    let filledCount = 0;
+    const cats = window.atobisIds || ['boy', 'girl', 'object', 'animal', 'plant', 'food', 'country'];
+    const selectedVal = targetPlayerSelect?.value || 'local:player';
+    const [modePart, targetId] = selectedVal.split(':');
+    const selectedLabel = targetPlayerSelect?.selectedOptions?.[0]?.textContent || 'اللاعب المختار';
 
-    catIds.forEach((catId, idx) => {
-      const inp = document.getElementById(catId);
-      if (!inp || inp.disabled) return;
-      if (!inp.value.trim()) {
-        inp.value = pickWordForCategory(idx, currLetter);
+    const generatedMap = {};
+    cats.forEach((cat, idx) => {
+      generatedMap[cat] = pickValidWordForCategory(currLetter, idx);
+    });
+
+    if (modePart === 'online' && window.onlineManager?.isActive?.() && window.onlineManager?.fillRoomPlayerAnswers) {
+      const ok = await window.onlineManager.fillRoomPlayerAnswers(targetId, generatedMap, 'OWNNER');
+      if (!ok) {
+        alert('تعذر تحديث خانات اللاعب المختار في الغرفة الآن.');
+        return;
+      }
+      window.playSoundEffect?.('hint');
+      window.setLiveEventText?.(`👑 OWNNER أكمل خانات اللاعب ${selectedLabel} بحرف "${currLetter}"`);
+      closeModal();
+      return;
+    }
+
+    let filledCount = 0;
+    cats.forEach((cat, idx) => {
+      const inp = document.getElementById(cat);
+      if (inp && !inp.disabled && !inp.value.trim()) {
+        inp.value = generatedMap[cat];
         inp.dispatchEvent(new Event('input', { bubbles: true }));
         filledCount++;
       }
     });
 
-    if (window.onlineManager?.isActive?.() && typeof window.syncMyLiveAnswersNow === 'function') {
-      window.syncMyLiveAnswersNow();
-    }
-
-    const statusEl = document.getElementById('status');
-    if (statusEl) {
-      statusEl.textContent = filledCount > 0
-        ? `👑 تم إكمال اللاعب (${filledCount} خانة فاضية) بحرف "${currLetter}"!`
-        : `👑 خانات اللاعب ممتلئة بالفعل بحرف "${currLetter}".`;
-    }
     window.playSoundEffect?.('hint');
-    closeOwnerModal();
-  }
-
-  async function autoFillAllPlayersCategories() {
-    const currLetter = (document.getElementById('letter')?.textContent || 'ا').trim();
-    const catIds = window.atobisIds || ['boy', 'girl', 'object', 'animal', 'plant', 'food', 'country'];
-    let myFilled = 0;
-
-    catIds.forEach((catId, idx) => {
-      const inp = document.getElementById(catId);
-      if (!inp || inp.disabled) return;
-      if (!inp.value.trim()) {
-        inp.value = pickWordForCategory(idx, currLetter);
-        inp.dispatchEvent(new Event('input', { bubbles: true }));
-        myFilled++;
-      }
-    });
-
-    let onlineUpdated = 0;
-    if (window.onlineManager?.isActive?.() && typeof window.onlineManager.fillAllPlayersInRoom === 'function') {
-      onlineUpdated = await window.onlineManager.fillAllPlayersInRoom(pickWordForCategory, currLetter);
-    }
-
-    const statusEl = document.getElementById('status');
-    if (statusEl) {
-      if (window.onlineManager?.isActive?.()) {
-        statusEl.textContent = `👑 تم إكمال خانات اللاعبين في الغرفة بحرف "${currLetter}"!`;
-      } else {
-        statusEl.textContent = myFilled > 0
-          ? `👑 تم إكمال خانات اللاعبين (${myFilled} خانة) بحرف "${currLetter}"!`
-          : `👑 جميع الخانات ممتلئة بالفعل بحرف "${currLetter}".`;
-      }
-    }
-    window.playSoundEffect?.('hint');
-    closeOwnerModal();
-  }
-
-  openBtn?.addEventListener('click', openOwnerModal);
-  closeBtn?.addEventListener('click', closeOwnerModal);
-  backdrop?.addEventListener('click', (e) => {
-    if (e.target === backdrop) closeOwnerModal();
+    window.setLiveEventText?.(`👑 OWNNER ملأ ${filledCount} خانة للاعب ${selectedLabel} بحرف "${currLetter}"`);
+    closeModal();
   });
-  loginBtn?.addEventListener('click', verifyOwnerPassword);
-  passInput?.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') verifyOwnerPassword();
-  });
-  addCoinsBtn?.addEventListener('click', addOwnerCoins);
-  coinsInput?.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') addOwnerCoins();
-  });
-  autoFillBtn?.addEventListener('click', autoFillEmptyCategories);
-  autoFillAllPlayersBtn?.addEventListener('click', autoFillAllPlayersCategories);
 })();
 </script>
 
