@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>اتوبيس كوبليت - أونلاين على نفس الشبكة</title>
+<title>اتوبيس كوبليت - أونلاين من أي مكان</title>
 <style>
   * { box-sizing: border-box; }
   body {
@@ -99,7 +99,7 @@
     box-shadow: 0 0 15px #4db8ff55;
   }
 
-  /* صندوق اللعب الأونلاين على نفس الشبكة */
+  /* صندوق اللعب الأونلاين من أي مكان */
   .lan-box {
     background: #111a30;
     border: 1px solid #00cec955;
@@ -1561,22 +1561,22 @@
   <header class="top">
     <div>🎯 لعبة الحروف</div>
     <h1>اتوبيس كوبليت</h1>
-    <div class="sub">العب أونلاين ضد أصدقائك على نفس شبكة الواي فاي أو ضد البوتات</div>
+    <div class="sub">العب أونلاين مع أصدقائك من أي شبكة وأي مكان أو ضد البوتات</div>
   </header>
 
   <section class="panel">
 
 
-    <!-- التبديل بين وضع اللعب أونلاين على نفس الشبكة ووضع اللعب الفردي/البوتات -->
+    <!-- التبديل بين وضع اللعب أونلاين من أي مكان ووضع اللعب الفردي/البوتات -->
     <div class="mode-switcher">
-      <button type="button" class="mode-tab active" id="tab-lan">📡 لعب جماعي (نفس شبكة الإنترنت)</button>
+      <button type="button" class="mode-tab active" id="tab-lan">📡 لعب جماعي أونلاين (أي شبكة)</button>
       <button type="button" class="mode-tab" id="tab-solo">🤖 لعب فردي / ضد البوتات</button>
     </div>
 
     <!-- قسم اللعب الجماعي على نفس الشبكة -->
     <div class="lan-box" id="lan-box">
       <div class="lan-header">
-        <span class="lan-title">📡 غرف نفس شبكة الإنترنت (Wi-Fi)</span>
+        <span class="lan-title">📡 غرف الأونلاين العامة (من أي مكان)</span>
         <span class="net-badge" id="net-status-badge">🔍 جاري فحص الشبكة...</span>
       </div>
 
@@ -1596,7 +1596,7 @@
         </div>
 
         <div class="nearby-rooms">
-          <div class="nearby-rooms-title">🟢 الغرف المفتوحة حالياً على نفس شبكتك (تظهر تلقائياً):</div>
+          <div class="nearby-rooms-title">🟢 الغرف المفتوحة حالياً أونلاين (أو ادخل مباشرة بكود الغرفة):</div>
           <div class="room-chip-list" id="nearby-rooms-list">
             <span style="font-size:12px;color:#aeb8d2;">لا توجد غرف مفتوحة حالياً على هذه الشبكة.</span>
           </div>
@@ -1853,7 +1853,7 @@
 
     <!-- جميع الإعدادات موجودة الآن داخل قائمة الثلاث نقاط أعلى الشاشة -->
 
-    <div class="hint">في اللعب الجماعي: تأكد أن جميع اللاعبين متصلون بنفس شبكة الواي فاي ليتمكنوا من رؤية الغرفة والانضمام إليها!</div>
+    <div class="hint">في اللعب الجماعي: أي لاعب معه كود الغرفة أو يفتح اللعبة أونلاين يمكنه الانضمام من أي شبكة وفي أي مكان!</div>
   </section>
 </main>
 
@@ -1913,38 +1913,33 @@
   const forceRevealBtn = document.getElementById('force-reveal-btn');
   const onlineRoundBadge = document.getElementById('online-round-badge');
 
-  // جلب بصمة شبكة الإنترنت الحالية (Public IP) لحصر الغرف في نفس الشبكة
+  // تفعيل اللعب العالمي من أي شبكة وأي مكان عبر الغرف العامة أو كود الغرفة
   async function detectNetworkKey() {
-    try {
-      const res = await fetch('https://api.ipify.org?format=json');
-      const data = await res.json();
-      const rawIp = String(data.ip || '').trim();
-      if (!rawIp) throw new Error('No IP');
-      currentNetworkKey = 'net_' + rawIp.replace(/[.#$/[\]:]/g, '_');
-      netStatusBadge.textContent = `🟢 متصل بالشبكة (${rawIp})`;
-      listenToSameNetworkRooms();
-    } catch (e) {
-      currentNetworkKey = 'net_shared_fallback';
-      netStatusBadge.textContent = '🟡 تعذر قراءة IP الشبكة بدقة';
-      listenToSameNetworkRooms();
+    currentNetworkKey = 'global';
+    if (!db) {
+      netStatusBadge.textContent = '⚠️ غير متصل بقاعدة البيانات';
+      return;
     }
+    netStatusBadge.textContent = '🌍 أونلاين مفتوح (من أي شبكة وأي مكان)';
+    listenToSameNetworkRooms();
   }
 
   function listenToSameNetworkRooms() {
-    if (!db || !currentNetworkKey) return;
+    if (!db) return;
     if (networkRoomsListenerRef) off(networkRoomsListenerRef);
 
-    networkRoomsListenerRef = ref(db, `networkRooms/${currentNetworkKey}`);
+    networkRoomsListenerRef = ref(db, `globalRooms`);
     onValue(networkRoomsListenerRef, (snapshot) => {
       const rooms = snapshot.val();
       nearbyRoomsList.innerHTML = '';
       if (!rooms) {
-        nearbyRoomsList.innerHTML = '<span style="font-size:12px;color:#aeb8d2;">لا توجد غرف مفتوحة حالياً على هذه الشبكة. أنشئ غرفة لبدء اللعب!</span>';
+        nearbyRoomsList.innerHTML = '<span style="font-size:12px;color:#aeb8d2;">لا توجد غرف مفتوحة حالياً. أنشئ غرفة وشارك الكود مع أصحابك من أي مكان!</span>';
         return;
       }
 
       let count = 0;
       Object.entries(rooms).forEach(([code, roomData]) => {
+        if (!roomData || typeof roomData !== 'object') return;
         const playersObj = roomData.players || {};
         const playerNames = Object.values(playersObj).map(p => p.name).filter(Boolean);
         if (playerNames.length === 0) return;
@@ -1961,7 +1956,7 @@
       });
 
       if (count === 0) {
-        nearbyRoomsList.innerHTML = '<span style="font-size:12px;color:#aeb8d2;">لا توجد غرف نشطة حالياً على نفس الشبكة.</span>';
+        nearbyRoomsList.innerHTML = '<span style="font-size:12px;color:#aeb8d2;">لا توجد غرف نشطة حالياً. أنشئ غرفة جديدة للبدء!</span>';
       }
     });
   }
@@ -1999,7 +1994,7 @@
     const code = generateRoomCode();
     const firstLetter = window.atobisLetters[Math.floor(Math.random() * window.atobisLetters.length)];
 
-    const roomPath = `networkRooms/${currentNetworkKey}/${code}`;
+    const roomPath = `globalRooms/${code}`;
     await set(ref(db, roomPath), {
       hostId: myPlayerId,
       letter: firstLetter,
@@ -2038,11 +2033,11 @@
     }
     if (!currentNetworkKey) await detectNetworkKey();
 
-    const roomPath = `networkRooms/${currentNetworkKey}/${code}`;
+    const roomPath = `globalRooms/${code}`;
     const snap = await get(ref(db, roomPath));
 
     if (!snap.exists()) {
-      alert('لم يتم العثور على هذه الغرفة على نفس شبكة الإنترنت الخاصة بك! تأكد أنكما متصلان بنفس الواي فاي وأن الكود صحيح.');
+      alert('لم يتم العثور على هذه الغرفة! تأكد من كتابة كود الغرفة بشكل صحيح أو أن المنشئ لم يغادرها.');
       return;
     }
 
@@ -2075,7 +2070,7 @@
     lastSyncedLetter = '';
     lastSyncedStatus = '';
 
-    const roomPath = `networkRooms/${currentNetworkKey}/${code}`;
+    const roomPath = `globalRooms/${code}`;
     if (roomListenerRef) off(roomListenerRef);
     roomListenerRef = ref(db, roomPath);
 
@@ -2095,7 +2090,7 @@
       roomListenerRef = null;
     }
     if (!alreadyDeleted && db && currentNetworkKey && activeRoomCode) {
-      const roomPath = `networkRooms/${currentNetworkKey}/${activeRoomCode}`;
+      const roomPath = `globalRooms/${activeRoomCode}`;
       await remove(ref(db, `${roomPath}/players/${myPlayerId}`));
       const remaining = await get(ref(db, `${roomPath}/players`));
       if (!remaining.exists()) {
@@ -2261,7 +2256,7 @@
 
         // حفظ أحدث إجابات مكتوبة لأي لاعب لم يضغط بعد قبل حساب النتيجة
         if (db && currentNetworkKey && activeRoomCode) {
-          const roomPath = `networkRooms/${currentNetworkKey}/${activeRoomCode}`;
+          const roomPath = `globalRooms/${activeRoomCode}`;
           const snap = await get(ref(db, roomPath));
           if (snap.exists() && snap.val().status === 'playing') {
             const latestAnswers = {};
@@ -2313,7 +2308,7 @@
       return;
     }
 
-    const roomPath = `networkRooms/${currentNetworkKey}/${activeRoomCode}`;
+    const roomPath = `globalRooms/${activeRoomCode}`;
     const snap = await get(ref(db, roomPath));
     const roomData = snap.val() || {};
 
@@ -2413,7 +2408,7 @@
       updates[`players/${pid}/doubleCatTarget`] = null;
     });
 
-    await update(ref(db, `networkRooms/${currentNetworkKey}/${activeRoomCode}`), updates);
+    await update(ref(db, `globalRooms/${activeRoomCode}`), updates);
   }
 
   function renderOnlineScoreboard(room) {
@@ -2542,7 +2537,7 @@
   async function hostChangeOnlineLetter() {
     if (!db || !currentNetworkKey || !activeRoomCode) return;
     const nextL = window.atobisLetters[Math.floor(Math.random() * window.atobisLetters.length)];
-    await update(ref(db, `networkRooms/${currentNetworkKey}/${activeRoomCode}`), {
+    await update(ref(db, `globalRooms/${activeRoomCode}`), {
       letter: nextL,
       eventFeed: `🎲 غيّر ${getPlayerName()} الحرف إلى "${nextL}"`
     });
@@ -2550,7 +2545,7 @@
 
   async function hostStartNextOnlineRound() {
     if (!db || !currentNetworkKey || !activeRoomCode) return;
-    const roomRef = ref(db, `networkRooms/${currentNetworkKey}/${activeRoomCode}`);
+    const roomRef = ref(db, `globalRooms/${activeRoomCode}`);
     const snap = await get(roomRef);
     const room = snap.val();
     if (!room) return;
@@ -2593,7 +2588,7 @@
     document.getElementById('status').textContent = `📋 تم نسخ كود الغرفة (${activeRoomCode})! شاركه مع أصدقائك على نفس الواي فاي.`;
   };
   forceRevealBtn.onclick = async () => {
-    const snap = await get(ref(db, `networkRooms/${currentNetworkKey}/${activeRoomCode}`));
+    const snap = await get(ref(db, `globalRooms/${activeRoomCode}`));
     if (snap.exists()) revealOnlineRoundResults(snap.val());
   };
 
@@ -2607,16 +2602,16 @@
     getPlayerName: () => getPlayerName(),
     sendChat: async (message) => {
       if (!db || !currentNetworkKey || !activeRoomCode || !myPlayerId) throw new Error('انضم لغرفة أونلاين أولاً');
-      const chatRef = ref(db, `networkRooms/${currentNetworkKey}/${activeRoomCode}/chat`);
+      const chatRef = ref(db, `globalRooms/${activeRoomCode}/chat`);
       const key = `m_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
-      await set(ref(db, `networkRooms/${currentNetworkKey}/${activeRoomCode}/chat/${key}`), {
+      await set(ref(db, `globalRooms/${activeRoomCode}/chat/${key}`), {
         text: String(message).slice(0, 180), senderId: myPlayerId,
         senderName: getPlayerName(), ts: Date.now()
       });
     },
     listenChat: (callback) => {
       if (!db || !currentNetworkKey || !activeRoomCode) return () => {};
-      const chatRef = ref(db, `networkRooms/${currentNetworkKey}/${activeRoomCode}/chat`);
+      const chatRef = ref(db, `globalRooms/${activeRoomCode}/chat`);
       const unsubscribe = onValue(chatRef, snap => {
         const items = Object.entries(snap.val() || {}).map(([id, value]) => ({ id, ...value }))
           .sort((a, b) => (a.ts || 0) - (b.ts || 0)).slice(-60);
@@ -2626,7 +2621,7 @@
     },
     broadcastEvent: async (event) => {
       if (!db || !currentNetworkKey || !activeRoomCode) return false;
-      await update(ref(db, `networkRooms/${currentNetworkKey}/${activeRoomCode}`), {
+      await update(ref(db, `globalRooms/${activeRoomCode}`), {
         eventFeed: `🎡 ${getPlayerName()}: ${String(event).slice(0, 100)}`,
         randomEvent: { text: String(event).slice(0, 100), ts: Date.now(), by: myPlayerId }
       });
@@ -2637,7 +2632,7 @@
   window.setPlayerTypingState = async (isTyping) => {
     if (!db || !currentNetworkKey || !activeRoomCode || !myPlayerId) return;
     try {
-      await update(ref(db, `networkRooms/${currentNetworkKey}/${activeRoomCode}/players/${myPlayerId}`), {
+      await update(ref(db, `globalRooms/${activeRoomCode}/players/${myPlayerId}`), {
         typing: Boolean(isTyping)
       });
     } catch (e) {}
@@ -2650,7 +2645,7 @@
       window.atobisIds.forEach(cat => {
         liveAnswers[cat] = (document.getElementById(cat)?.value || '').trim();
       });
-      await update(ref(db, `networkRooms/${currentNetworkKey}/${activeRoomCode}/players/${myPlayerId}`), {
+      await update(ref(db, `globalRooms/${activeRoomCode}/players/${myPlayerId}`), {
         answers: liveAnswers
       });
     } catch (e) {}
@@ -2669,7 +2664,7 @@
   window.sendOnlineReaction = async (emoji) => {
     if (!db || !currentNetworkKey || !activeRoomCode) return;
     const senderName = getPlayerName();
-    await update(ref(db, `networkRooms/${currentNetworkKey}/${activeRoomCode}`), {
+    await update(ref(db, `globalRooms/${activeRoomCode}`), {
       reaction: { emoji, senderId: myPlayerId, senderName, ts: Date.now() },
       eventFeed: `${emoji} أرسل ${senderName} تفاعلاً سريعاً`
     });
@@ -2677,7 +2672,7 @@
 
   window.activateOnlinePower = async (powerId) => {
     if (!db || !currentNetworkKey || !activeRoomCode) return false;
-    const roomPath = `networkRooms/${currentNetworkKey}/${activeRoomCode}`;
+    const roomPath = `globalRooms/${activeRoomCode}`;
     const snap = await get(ref(db, `${roomPath}/players/${myPlayerId}`));
     const pData = snap.val() || {};
     if (pData.usedPowers && pData.usedPowers[powerId]) return false;
@@ -5057,7 +5052,7 @@ function switchPlayMode(mode) {
   if (mode === 'lan') {
     botsSection.classList.remove('visible');
     resetSeriesBtn.style.display = 'none';
-    status.textContent = '📡 وضع اللعب الجماعي: أنشئ غرفة أو انضم لغرفة مفتوحة على نفس شبكة الواي فاي.';
+    status.textContent = '📡 وضع اللعب الجماعي: أنشئ غرفة وشارك الكود مع أصحابك، أو انضم لغرفة مفتوحة من أي مكان.';
   } else {
     resetTournament(true);
     status.textContent = '🤖 وضع اللعب الفردي / ضد البوتات.';
