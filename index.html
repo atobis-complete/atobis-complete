@@ -615,6 +615,146 @@
     font-size: 14px;
   }
 
+  :root {
+    --bg-primary: #26345b;
+    --bg-secondary: #101525;
+    --panel-bg: #1b2540;
+    --card-bg: #111a30;
+    --accent-glow: #8b7cff;
+  }
+
+  body {
+    background: radial-gradient(circle at top, var(--bg-primary), var(--bg-secondary) 65%);
+    transition: background .45s ease;
+  }
+
+  @keyframes floatPulse {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(-4px) scale(1.02); }
+  }
+  @keyframes urgPulse {
+    0%, 100% { transform: scale(1); box-shadow: 0 0 18px #ff6b6b66; }
+    50% { transform: scale(1.04); box-shadow: 0 0 32px #ff4757cc; }
+  }
+  @keyframes cardEntrance {
+    0% { opacity: 0; transform: translateY(14px) scale(0.96); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes softGlow {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(139, 124, 255, 0); }
+    50% { box-shadow: 0 0 18px rgba(139, 124, 255, 0.35); }
+  }
+  @keyframes badgePop {
+    0% { opacity: 0; transform: scale(0.75); }
+    70% { transform: scale(1.06); }
+    100% { opacity: 1; transform: scale(1); }
+  }
+
+  .top, .panel { animation: cardEntrance .45s cubic-bezier(.2, .85, .25, 1); }
+  .entry {
+    background: var(--card-bg);
+    border: 1px solid #ffffff15;
+    border-radius: 15px;
+    padding: 12px;
+    transition: transform .2s ease, border-color .25s ease, box-shadow .25s ease;
+    animation: cardEntrance .4s ease backwards;
+  }
+  .entry:hover {
+    transform: translateY(-3px);
+    border-color: #8b7cff88;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+  }
+  .entry:focus-within {
+    transform: translateY(-3px) scale(1.01);
+    border-color: #4db8ff;
+    box-shadow: 0 0 18px rgba(77, 184, 255, 0.28);
+  }
+  .letter {
+    animation: floatPulse 3s ease-in-out infinite;
+    transition: box-shadow .3s ease, transform .2s ease;
+  }
+  button {
+    animation: badgePop .3s ease;
+  }
+  button:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28);
+  }
+  .player-badge {
+    transition: transform .2s ease, border-color .25s ease, background .25s ease;
+    animation: badgePop .28s ease;
+  }
+  .player-badge.typing-live {
+    border-color: #74b9ff;
+    background: #1e2d52;
+    animation: softGlow 1.5s infinite;
+  }
+  .standing-card {
+    animation: cardEntrance .4s ease backwards;
+    transition: transform .2s ease;
+  }
+  .standing-card:hover { transform: translateY(-3px); }
+
+  .toolbar-extras {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+    background: #111a30aa;
+    border: 1px solid #ffffff18;
+    border-radius: 16px;
+    padding: 10px 14px;
+  }
+  .bg-picker-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .bg-swatch {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    padding: 0;
+    border: 2px solid #ffffff55;
+    cursor: pointer;
+    transition: transform .18s ease, box-shadow .18s ease;
+  }
+  .bg-swatch:hover { transform: scale(1.18); }
+  .bg-swatch.active {
+    border-color: #ffeaa7;
+    box-shadow: 0 0 12px #ffeaa7;
+    transform: scale(1.15);
+  }
+  .custom-color-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    color: #aeb8d2;
+    background: #1b2540;
+    padding: 4px 8px;
+    border-radius: 10px;
+    border: 1px solid #526080;
+  }
+  .custom-color-wrap input[type="color"] {
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+  }
+  .mini-pill-btn {
+    padding: 8px 12px;
+    font-size: 13px;
+    border-radius: 11px;
+    background: #26345b;
+    border: 1px solid #526080;
+  }
+
   .countdown-banner {
     display: none;
     margin: 14px auto 4px;
@@ -630,6 +770,10 @@
     animation: slideFadeIn .25s ease;
   }
   .countdown-banner.visible { display: block; }
+  .countdown-banner.urgent {
+    background: linear-gradient(135deg, #d63031, #e17055);
+    animation: urgPulse .65s ease-in-out infinite;
+  }
   .hint { text-align: center; font-size: 13px; margin-top: 16px; }
   @media (max-width: 480px) {
     body { padding: 12px; }
@@ -646,6 +790,24 @@
   </header>
 
   <section class="panel">
+    <!-- شريط اختيار لون الخلفية + الصوت + التلميح -->
+    <div class="toolbar-extras">
+      <div class="bg-picker-group" title="اختيار لون الخلفية">
+        <span style="font-size:13px;color:#ffeaa7;font-weight:bold;">🎨 الخلفية:</span>
+        <button type="button" class="bg-swatch active" data-bg="#26345b,#101525" style="background:linear-gradient(135deg,#26345b,#101525);" title="أزرق ليلي"></button>
+        <button type="button" class="bg-swatch" data-bg="#1b4332,#081c15" style="background:linear-gradient(135deg,#1b4332,#081c15);" title="أخضر زمردي"></button>
+        <button type="button" class="bg-swatch" data-bg="#4a1c40,#180816" style="background:linear-gradient(135deg,#4a1c40,#180816);" title="بنفسجي ملكي"></button>
+        <button type="button" class="bg-swatch" data-bg="#5c2b14,#1c0b05" style="background:linear-gradient(135deg,#5c2b14,#1c0b05);" title="عنابي دافئ"></button>
+        <button type="button" class="bg-swatch" data-bg="#1f3a4d,#0b151d" style="background:linear-gradient(135deg,#1f3a4d,#0b151d);" title="أزرق محيطي"></button>
+        <label class="custom-color-wrap" title="لون مخصص">
+          <span>مخصص</span>
+          <input type="color" id="custom-bg-color" value="#26345b">
+        </label>
+      </div>
+      <button type="button" class="mini-pill-btn" id="toggle-sound-btn">🔊 الصوت: شغال</button>
+      <button type="button" class="mini-pill-btn" id="hint-word-btn">💡 تلميح كلمة</button>
+    </div>
+
     <!-- التبديل بين وضع اللعب أونلاين على نفس الشبكة ووضع اللعب الفردي/البوتات -->
     <div class="mode-switcher">
       <button type="button" class="mode-tab active" id="tab-lan">📡 لعب جماعي (نفس شبكة الإنترنت)</button>
@@ -1123,15 +1285,16 @@
       ? '👑 أنت منشئ الغرفة (تتحكم في تغيير الحرف وبدء الجولة التالية)'
       : '🎮 أنت لاعب في الغرفة (اكتب إجاباتك واضغط "أتوبيس كومبليت" عند الانتهاء)';
 
-    // تحديث قائمة اللاعبين المتصلين وحالتهم
+    // تحديث قائمة اللاعبين المتصلين وحالتهم (من أنهى ومن يكتب الآن)
     playersRosterEl.innerHTML = '';
     playerEntries.forEach(([pid, p]) => {
+      const isTypingNow = room.status === 'playing' && !p.finished && Boolean(p.typing);
       const badge = document.createElement('span');
-      badge.className = 'player-badge' + (p.finished ? ' done' : '');
+      badge.className = 'player-badge' + (p.finished ? ' done' : '') + (isTypingNow ? ' typing-live' : '');
       const hostTag = pid === room.hostId ? '👑 ' : '';
       const stateIcon = room.status === 'revealed'
         ? `(${p.totalScore || 0} ن)`
-        : (p.finished ? '✅ انتهى' : '✍️ يكتب...');
+        : (p.finished ? '✅ انتهى' : (isTypingNow ? '⌨️ يكتب الآن...' : '⏳ جاهز'));
       badge.textContent = `${hostTag}${p.name} ${stateIcon}`;
       playersRosterEl.appendChild(badge);
     });
@@ -1224,7 +1387,12 @@
 
       if (banner) {
         banner.classList.add('visible');
+        banner.classList.toggle('urgent', remaining <= 3 && remaining > 0);
         banner.textContent = `🚌 ${triggerName} قال "أتوبيس كومبليت"! العد التنازلي: ${displayNum} — اكتب ما تبقى قبل انتهاء الوقت`;
+      }
+      if (remaining <= 3 && remaining > 0 && window._lastBeepSecond !== `${startedAt}_${remaining}`) {
+        window._lastBeepSecond = `${startedAt}_${remaining}`;
+        window.playSoundEffect?.('tick');
       }
       document.getElementById('status').textContent = `⏱️ العد التنازلي (${displayNum})... بعدها تتوقف الكتابة وتظهر النتائج تلقائياً`;
 
@@ -1284,9 +1452,11 @@
     const snap = await get(ref(db, roomPath));
     const roomData = snap.val() || {};
 
+    window.playSoundEffect?.('bus');
     const updates = {
       [`players/${myPlayerId}/answers`]: myAnswers,
-      [`players/${myPlayerId}/finished`]: true
+      [`players/${myPlayerId}/finished`]: true,
+      [`players/${myPlayerId}/typing`]: false
     };
 
     // إذا لم يضغط أحد من قبل على أتوبيس كومبليت في هذه الجولة، يبدأ العد التنازلي 10 ثواني للجميع
@@ -1447,6 +1617,7 @@
 
 
 
+    window.playSoundEffect?.('win');
     document.getElementById('scoreboard').classList.add('visible');
     document.getElementById('status').textContent = '🎉 تم كشف إجابات جميع اللاعبين ومقارنة النقاط!';
   }
@@ -1508,6 +1679,15 @@
     submitAnswers: submitMyOnlineAnswers,
     changeLetter: hostChangeOnlineLetter,
     nextRound: hostStartNextOnlineRound
+  };
+
+  window.setPlayerTypingState = async (isTyping) => {
+    if (!db || !currentNetworkKey || !activeRoomCode || !myPlayerId) return;
+    try {
+      await update(ref(db, `networkRooms/${currentNetworkKey}/${activeRoomCode}/players/${myPlayerId}`), {
+        typing: Boolean(isTyping)
+      });
+    } catch (e) {}
   };
 
   detectNetworkKey();
@@ -4402,6 +4582,7 @@ finishBtn.onclick = () => {
     standingsGrid.appendChild(card);
   });
 
+  window.playSoundEffect?.('win');
   renderRoundsHistoryTable();
   scoreboard.classList.add('visible');
 };
@@ -4458,6 +4639,132 @@ newRoundBtn.onclick = () => {
     }
   }, 80);
 };
+
+
+// =========================================================================
+// 2. مؤثرات صوتية مدمجة (Web Audio API) + اختيار لون الخلفية + تلميح كلمة
+// =========================================================================
+let soundEnabled = true;
+const toggleSoundBtn = document.getElementById('toggle-sound-btn');
+
+function playSoundEffect(type) {
+  if (!soundEnabled) return;
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    const ctx = new AudioCtx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+
+    const now = ctx.currentTime;
+    if (type === 'tick') {
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(760, now);
+      gain.gain.setValueAtTime(0.12, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+      osc.start(now);
+      osc.stop(now + 0.13);
+    } else if (type === 'bus') {
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(440, now);
+      osc.frequency.exponentialRampToValueAtTime(660, now + 0.18);
+      gain.gain.setValueAtTime(0.16, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+      osc.start(now);
+      osc.stop(now + 0.23);
+    } else if (type === 'win') {
+      osc.type = 'triangle';
+      [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+        o.type = 'triangle';
+        o.frequency.setValueAtTime(freq, now + idx * 0.09);
+        g.gain.setValueAtTime(0.14, now + idx * 0.09);
+        g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.09 + 0.25);
+        o.connect(g);
+        g.connect(ctx.destination);
+        o.start(now + idx * 0.09);
+        o.stop(now + idx * 0.09 + 0.26);
+      });
+    } else {
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(580, now);
+      gain.gain.setValueAtTime(0.08, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+      osc.start(now);
+      osc.stop(now + 0.1);
+    }
+  } catch (e) {}
+}
+window.playSoundEffect = playSoundEffect;
+
+toggleSoundBtn.onclick = () => {
+  soundEnabled = !soundEnabled;
+  toggleSoundBtn.textContent = soundEnabled ? '🔊 الصوت: شغال' : '🔇 الصوت: مكتوم';
+  if (soundEnabled) playSoundEffect('click');
+};
+
+function applyBackgroundGradient(c1, c2) {
+  document.documentElement.style.setProperty('--bg-primary', c1);
+  document.documentElement.style.setProperty('--bg-secondary', c2);
+  localStorage.setItem('atobis_bg_pair', `${c1},${c2}`);
+}
+
+document.querySelectorAll('.bg-swatch').forEach(swatch => {
+  swatch.onclick = () => {
+    document.querySelectorAll('.bg-swatch').forEach(s => s.classList.remove('active'));
+    swatch.classList.add('active');
+    const [c1, c2] = swatch.dataset.bg.split(',');
+    applyBackgroundGradient(c1, c2);
+    playSoundEffect('click');
+  };
+});
+
+const customColorInput = document.getElementById('custom-bg-color');
+customColorInput.oninput = (e) => {
+  document.querySelectorAll('.bg-swatch').forEach(s => s.classList.remove('active'));
+  const hex = e.target.value;
+  applyBackgroundGradient(hex, '#0b0f1c');
+};
+
+const savedBg = localStorage.getItem('atobis_bg_pair');
+if (savedBg && savedBg.includes(',')) {
+  const [c1, c2] = savedBg.split(',');
+  applyBackgroundGradient(c1, c2);
+  document.querySelectorAll('.bg-swatch').forEach(s => {
+    s.classList.toggle('active', s.dataset.bg === savedBg);
+  });
+}
+
+document.getElementById('hint-word-btn').onclick = () => {
+  const currLetter = letter.textContent.trim();
+  const row = words[currLetter] || [];
+  const emptyCatIdx = ids.findIndex(id => !document.getElementById(id).value.trim() && !document.getElementById(id).disabled);
+  const targetIdx = emptyCatIdx >= 0 ? emptyCatIdx : 0;
+  const pool = row[targetIdx] || [];
+  if (pool.length === 0) {
+    status.textContent = `💡 لا يوجد تلميح متاح حالياً لحرف "${currLetter}".`;
+    return;
+  }
+  const sample = pool[Math.floor(Math.random() * pool.length)];
+  const firstCharHint = sample.slice(0, Math.min(2, sample.length));
+  playSoundEffect('click');
+  status.textContent = `💡 تلميح لفئة (${catLabels[ids[targetIdx]]}) بحرف "${currLetter}": تبدأ بـ "${firstCharHint}..." (${sample.length} حروف)`;
+};
+
+// بث حالة الكتابة الحية في الغرفة الأونلاين
+let typingTimeout = null;
+fields.forEach(inp => {
+  inp.addEventListener('input', () => {
+    if (!window.onlineManager?.isActive() || !window.setPlayerTypingState) return;
+    window.setPlayerTypingState(true);
+    clearTimeout(typingTimeout);
+    typingTimeout = setTimeout(() => {
+      window.setPlayerTypingState(false);
+    }, 1500);
+  });
+});
 
 // التهيئة الابتدائية
 setLetter('ا');
