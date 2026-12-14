@@ -1273,31 +1273,169 @@
     100% { transform: translate3d(var(--cf-dx, 40px), 102vh, 0) rotate(var(--cf-rot, 540deg)); opacity: 0; }
   }
 
+
+  /* === زر الثلاث شرط (قائمة إعدادات كل حاجة) + شريط الألقاب الدائمة === */
+  .hamburger-btn {
+    position: fixed;
+    top: 14px;
+    right: 14px;
+    z-index: 1002;
+    width: 46px;
+    height: 46px;
+    padding: 0;
+    border-radius: 13px;
+    background: linear-gradient(135deg, #26345b, #1b2540);
+    border: 1px solid #ffeaa766;
+    color: #ffeaa7;
+    font-size: 22px;
+    display: grid;
+    place-items: center;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+  }
+  .settings-drawer-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 8, 18, 0.72);
+    z-index: 1003;
+    backdrop-filter: blur(3px);
+  }
+  .settings-drawer-backdrop.open { display: block; }
+  .settings-drawer {
+    position: fixed;
+    top: 0;
+    right: -360px;
+    width: min(350px, 90vw);
+    height: 100vh;
+    background: #141d36;
+    border-left: 1px solid #8b7cff55;
+    z-index: 1004;
+    padding: 20px 16px 32px;
+    overflow-y: auto;
+    transition: right .28s cubic-bezier(.2, .85, .25, 1);
+    box-shadow: -8px 0 30px rgba(0, 0, 0, 0.55);
+  }
+  .settings-drawer.open { right: 0; }
+  .drawer-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #ffffff1a;
+  }
+  .drawer-title {
+    font-size: 18px;
+    font-weight: bold;
+    color: #ffeaa7;
+  }
+  .drawer-close-btn {
+    padding: 6px 11px;
+    font-size: 14px;
+    border-radius: 10px;
+    background: #2b385c;
+  }
+  .drawer-section {
+    background: #1b2540;
+    border: 1px solid #ffffff14;
+    border-radius: 14px;
+    padding: 12px;
+    margin-bottom: 14px;
+  }
+  .drawer-section-title {
+    font-size: 14px;
+    font-weight: bold;
+    color: #74b9ff;
+    margin-bottom: 10px;
+  }
+  .drawer-item-row {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .drawer-item-row:last-child { margin-bottom: 0; }
+  .drawer-item-row label {
+    margin: 0;
+    font-size: 13px;
+    color: #d6e4ff;
+  }
+  .permanent-titles-box {
+    background: #111a30cc;
+    border: 1px solid #ffeaa744;
+    border-radius: 14px;
+    padding: 10px 14px;
+    margin-bottom: 14px;
+    text-align: center;
+  }
+  .permanent-titles-header {
+    font-size: 13px;
+    font-weight: bold;
+    color: #ffeaa7;
+    margin-bottom: 8px;
+  }
+  .permanent-titles-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    justify-content: center;
+  }
+  .perm-title-chip {
+    background: linear-gradient(135deg, #2b2308, #1b2540);
+    border: 1px solid #ffeaa788;
+    color: #ffeaa7;
+    padding: 5px 11px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: transform .15s ease, box-shadow .2s ease;
+  }
+  .perm-title-chip:hover { transform: translateY(-2px); }
+  .perm-title-chip.equipped {
+    background: linear-gradient(135deg, #f39c12, #d35400);
+    color: #fff;
+    border-color: #fff;
+    box-shadow: 0 0 12px rgba(255, 234, 167, 0.45);
+  }
+
 </style>
 <body>
-<div class="bg-theme-layer" id="bg-theme-layer" aria-hidden="true"></div>
-<main>
-  <header class="top">
-    <div>🎯 لعبة الحروف</div>
-    <h1>اتوبيس كوبليت</h1>
-    <div class="sub">العب أونلاين ضد أصدقائك على نفس شبكة الواي فاي أو ضد البوتات</div>
-  </header>
 
-  <section class="panel">
-    <!-- شريط اختيار لون الخلفية + الصوت + التلميح -->
-    <div class="toolbar-extras">
-      <label class="bg-theme-select-wrap" for="bg-theme-select" title="اختيار خلفية متحركة">
-        <span>🌌 الخلفية المتحركة:</span>
-        <select id="bg-theme-select">
-          <option value="default" selected>✨ افتراضي</option>
-          <option value="hearts">💖 قلوب</option>
-          <option value="fire">🔥 نار</option>
-          <option value="lightning">⚡ برق</option>
-          <option value="ash">🌫️ رماد</option>
-        </select>
-      </label>
+<button type="button" class="hamburger-btn" id="open-settings-drawer-btn" title="إعدادات كل حاجة" aria-label="فتح قائمة الإعدادات">☰</button>
+<div class="settings-drawer-backdrop" id="settings-drawer-backdrop"></div>
+<aside class="settings-drawer" id="settings-drawer" aria-label="إعدادات اللعبة">
+  <div class="drawer-header">
+    <span class="drawer-title">☰ إعدادات كل حاجة</span>
+    <button type="button" class="drawer-close-btn" id="close-settings-drawer-btn">✕ إغلاق</button>
+  </div>
+
+  <div class="drawer-section">
+    <div class="drawer-section-title">🎮 وضع اللعب والعملات</div>
+    <div class="drawer-item-row">
+      <div class="coins-pill" id="coins-wallet-badge" title="عملات الفوز الأونلاين والقدرات">🪙 العملات: <span id="coins-balance-val">0</span></div>
+    </div>
+    <div class="drawer-item-row">
+      <button type="button" class="mini-pill-btn" id="drawer-switch-lan">📡 لعب جماعي (نفس الشبكة)</button>
+      <button type="button" class="mini-pill-btn" id="drawer-switch-solo">🤖 لعب فردي / ضد البوتات</button>
+    </div>
+  </div>
+
+  <div class="drawer-section">
+    <div class="drawer-section-title">🎨 المظهر والصوت والمسح</div>
+    <div class="drawer-item-row">
+      <label for="bg-theme-select">🌌 الخلفية المتحركة:</label>
+      <select id="bg-theme-select">
+        <option value="default" selected>✨ افتراضي</option>
+        <option value="hearts">💖 قلوب</option>
+        <option value="fire">🔥 نار</option>
+        <option value="lightning">⚡ برق</option>
+        <option value="ash">🌫️ رماد</option>
+      </select>
+    </div>
+    <div class="drawer-item-row">
+      <label>🎨 لون الخلفية:</label>
       <div class="bg-picker-group" title="اختيار لون الخلفية">
-        <span style="font-size:13px;color:#ffeaa7;font-weight:bold;">🎨 الخلفية:</span>
         <button type="button" class="bg-swatch active" data-bg="#26345b,#101525" style="background:linear-gradient(135deg,#26345b,#101525);" title="أزرق ليلي"></button>
         <button type="button" class="bg-swatch" data-bg="#1b4332,#081c15" style="background:linear-gradient(135deg,#1b4332,#081c15);" title="أخضر زمردي"></button>
         <button type="button" class="bg-swatch" data-bg="#4a1c40,#180816" style="background:linear-gradient(135deg,#4a1c40,#180816);" title="بنفسجي ملكي"></button>
@@ -1308,19 +1446,79 @@
           <input type="color" id="custom-bg-color" value="#26345b">
         </label>
       </div>
-      <div class="coins-pill" id="coins-wallet-badge" title="عملات الفوز الأونلاين والقدرات">🪙 العملات: <span id="coins-balance-val">0</span></div>
+    </div>
+    <div class="drawer-item-row">
+      <label for="clear-anim-select">✨ أنيمشن مسح الكلام:</label>
+      <select id="clear-anim-select">
+        <option value="ash" selected>🌫️ رماد</option>
+        <option value="lightning">⚡ برق</option>
+        <option value="hearts">💖 قلوب</option>
+        <option value="fire">🔥 نار</option>
+      </select>
+    </div>
+    <div class="drawer-item-row">
       <button type="button" class="mini-pill-btn" id="toggle-sound-btn">🔊 الصوت: شغال</button>
       <button type="button" class="mini-pill-btn" id="hint-word-btn">💡 تلميح كلمة</button>
-      <label class="clear-anim-select-wrap" for="clear-anim-select" title="اختيار أنيمشن مسح الكلام">
-        <span>✨ أنيمشن المسح:</span>
-        <select id="clear-anim-select">
-          <option value="ash" selected>🌫️ رماد</option>
-          <option value="lightning">⚡ برق</option>
-          <option value="hearts">💖 قلوب</option>
-          <option value="fire">🔥 نار</option>
-        </select>
-      </label>
     </div>
+  </div>
+
+  <div class="drawer-section">
+    <div class="drawer-section-title">⚙️ إعدادات الجولة والبطولة</div>
+    <div class="drawer-item-row">
+      <label for="drawer-bot-count">🤖 عدد البوتات:</label>
+      <select id="drawer-bot-count">
+        <option value="0" selected>بدون بوتات (فردي)</option>
+        <option value="1">1 بوت</option>
+        <option value="2">2 بوت</option>
+        <option value="3">3 بوتات</option>
+        <option value="4">4 بوتات</option>
+      </select>
+    </div>
+    <div class="drawer-item-row">
+      <label for="drawer-bot-diff">🎚️ صعوبة البوتات:</label>
+      <select id="drawer-bot-diff">
+        <option value="easy">سهل</option>
+        <option value="normal">عادي</option>
+        <option value="medium" selected>متوسط</option>
+        <option value="hard">صعب</option>
+        <option value="very_hard">صعب جدا</option>
+        <option value="extreme">صعوبه قصوى</option>
+      </select>
+    </div>
+    <div class="drawer-item-row">
+      <label for="drawer-rounds-mode">🏆 نظام الجولات:</label>
+      <select id="drawer-rounds-mode">
+        <option value="10" selected>بطولة 10 جولات (تجميع النقاط)</option>
+        <option value="1">جولة واحدة سريعة</option>
+      </select>
+    </div>
+    <div class="drawer-item-row">
+      <label for="drawer-round-timer">⏱️ مؤقت الجولة:</label>
+      <select id="drawer-round-timer">
+        <option value="0" selected>بدون مؤقت</option>
+        <option value="45">45 ثانية</option>
+        <option value="60">60 ثانية</option>
+      </select>
+    </div>
+  </div>
+</aside>
+
+<div class="bg-theme-layer" id="bg-theme-layer" aria-hidden="true"></div>
+<main>
+  <header class="top">
+    <div>🎯 لعبة الحروف</div>
+    <h1>اتوبيس كوبليت</h1>
+    <div class="sub">العب أونلاين ضد أصدقائك على نفس شبكة الواي فاي أو ضد البوتات</div>
+  </header>
+
+  <section class="panel">
+
+    <!-- شريط الألقاب الدائمة (تبقى معاك علطول) -->
+    <div class="permanent-titles-box" id="permanent-titles-box">
+      <div class="permanent-titles-header">🏅 ألقابك الدائمة (اضغط لتجهيز لقب — يبقى معاك علطول)</div>
+      <div class="permanent-titles-list" id="permanent-titles-list"></div>
+    </div>
+
 
     <!-- التبديل بين وضع اللعب أونلاين على نفس الشبكة ووضع اللعب الفردي/البوتات -->
     <div class="mode-switcher">
@@ -1551,7 +1749,7 @@
     <!-- متجر القدرات الخاصة (تُشترى بالعملات المكتسبة من الفوز الأونلاين) -->
     <div class="powers-shop-box" id="powers-shop-box">
       <div class="powers-shop-header">
-        <span class="powers-shop-title">⚡ متجر القدرات الخاصة (مرة واحدة في البطولة)</span>
+        <span class="powers-shop-title">⚡ متجر القدرات الخاصة (تبقى معاك علطول)</span>
         <span style="font-size:12px;color:#aeb8d2;" id="powers-status-hint">اكسب عملات من الفوز في اللعب الأونلاين واشترِ قدراتك</span>
       </div>
       <div class="powers-grid" id="powers-grid"></div>
@@ -1747,7 +1945,6 @@
       extra[`players/${myPlayerId}/doubleCatTarget`] = targetCat;
     }
     extra[`players/${myPlayerId}/activePower`] = powerId;
-    extra[`players/${myPlayerId}/usedPowers/${powerId}`] = true;
     extra['eventFeed'] = `⚡ فعّل ${getPlayerName()} قدرة خاصة في الجولة!`;
     await update(ref(db, roomPath), extra);
     return true;
@@ -2145,7 +2342,7 @@
     playerIds.forEach(pid => {
       const prevTotal = Number(playersObj[pid].totalScore || 0);
       const isRoundWinner = roundScores[pid] === maxPts && maxPts > 0;
-      const earnedCoins = isRoundWinner ? (winnersCount > 1 ? 15 : 25) : (roundScores[pid] >= 30 ? 5 : 0);
+      const earnedCoins = isRoundWinner ? 10 : 0;
       updates[`players/${pid}/roundScore`] = roundScores[pid];
       updates[`players/${pid}/totalScore`] = prevTotal + roundScores[pid];
       updates[`players/${pid}/catPoints`] = perCatPoints[pid];
@@ -5980,47 +6177,51 @@ switchPlayMode('lan');
   // === 2. القدرات الخاصة (3 قدرات تُشترى بالعملات وتُستخدم مرة واحدة في البطولة) ===
   const POWERS_CATALOG = [
     {
-      id: 'double_cat',
-      name: '✨ مضاعفة خانة',
-      desc: 'تضاعف نقاط خانة واحدة في الجولة الحالية (×2).',
-      cost: 20
-    },
-    {
       id: 'freeze_rival',
       name: '❄️ تجميد منافس',
       desc: 'تخصم 10 نقاط من المنافسين في الجولة الحالية.',
-      cost: 30
+      cost: 600
     },
     {
       id: 'shield',
       name: '🛡️ درع الحماية',
       desc: 'يحميك من خصم النقاط أو التجميد في الجولة.',
-      cost: 25
+      cost: 300
+    },
+    {
+      id: 'double_cat',
+      name: '✨ مضاعفة خانة',
+      desc: 'تضاعف نقاط خانة واحدة في الجولة الحالية (×2).',
+      cost: 350
     }
   ];
 
-  let usedPowersInSeries = new Set();
+  let ownedPowers = new Set(JSON.parse(localStorage.getItem('atobis_owned_powers') || '[]'));
   let activePowerInRound = null;
+
+  function saveOwnedPowers() {
+    localStorage.setItem('atobis_owned_powers', JSON.stringify([...ownedPowers]));
+  }
 
   function renderPowersShop() {
     if (!powersGrid) return;
     powersGrid.innerHTML = '';
 
     POWERS_CATALOG.forEach(pw => {
-      const alreadyUsed = usedPowersInSeries.has(pw.id);
+      const isOwned = ownedPowers.has(pw.id);
       const isArmed = activePowerInRound === pw.id;
       const canAfford = coinsBalance >= pw.cost;
 
       const card = document.createElement('div');
-      card.className = 'power-card' + (isArmed ? ' active-power' : '');
+      card.className = 'power-card' + (isArmed || isOwned ? ' active-power' : '');
 
       let btnHtml = '';
       if (isArmed) {
         btnHtml = `<button type="button" class="power-use-btn" disabled>✅ مفعّلة للجولة</button>`;
-      } else if (alreadyUsed) {
-        btnHtml = `<button type="button" class="secondary power-buy-btn" disabled>مستعملة</button>`;
+      } else if (isOwned) {
+        btnHtml = `<button type="button" class="power-use-btn" data-use-owned-power="${pw.id}">⚡ تفعيل للجولة</button>`;
       } else {
-        btnHtml = `<button type="button" class="power-buy-btn" data-buy-power="${pw.id}" ${!canAfford ? 'disabled' : ''}>شراء وتفعيل</button>`;
+        btnHtml = `<button type="button" class="power-buy-btn" data-buy-power="${pw.id}" ${!canAfford ? 'disabled' : ''}>شراء وتبقى معاك</button>`;
       }
 
       card.innerHTML = `
@@ -6029,7 +6230,7 @@ switchPlayMode('lan');
           <div class="power-desc">${pw.desc}</div>
         </div>
         <div class="power-footer">
-          <span class="power-cost">🪙 ${pw.cost}</span>
+          <span class="power-cost">${isOwned ? '♾️ معاك علطول' : `🪙 ${pw.cost}`}</span>
           ${btnHtml}
         </div>
       `;
@@ -6040,26 +6241,45 @@ switchPlayMode('lan');
       btn.onclick = async () => {
         const pwId = btn.dataset.buyPower;
         const pw = POWERS_CATALOG.find(item => item.id === pwId);
-        if (!pw || coinsBalance < pw.cost || usedPowersInSeries.has(pw.id)) return;
-
-        if (window.onlineManager?.isActive() && window.activateOnlinePower) {
-          const ok = await window.activateOnlinePower(pw.id);
-          if (!ok) return;
-        }
+        if (!pw || coinsBalance < pw.cost || ownedPowers.has(pw.id)) return;
 
         coinsBalance -= pw.cost;
-        usedPowersInSeries.add(pw.id);
+        ownedPowers.add(pw.id);
+        saveOwnedPowers();
         activePowerInRound = pw.id;
         updateCoinsUI();
+
+        if (window.onlineManager?.isActive() && window.activateOnlinePower) {
+          await window.activateOnlinePower(pw.id);
+        }
+
         window.playSoundEffect?.('hint');
-        window.setLiveEventText?.(`⚡ تم شراء وتفعيل قدرة (${pw.name}) لهذه الجولة!`);
+        window.setLiveEventText?.(`⚡ اشتريت (${pw.name}) وبقت معاك علطول وتم تفعيلها للجولة!`);
+      };
+    });
+
+    powersGrid.querySelectorAll('[data-use-owned-power]').forEach(btn => {
+      btn.onclick = async () => {
+        const pwId = btn.dataset.useOwnedPower;
+        const pw = POWERS_CATALOG.find(item => item.id === pwId);
+        if (!pw || !ownedPowers.has(pw.id)) return;
+
+        activePowerInRound = pw.id;
+        renderPowersShop();
+
+        if (window.onlineManager?.isActive() && window.activateOnlinePower) {
+          await window.activateOnlinePower(pw.id);
+        }
+
+        window.playSoundEffect?.('hint');
+        window.setLiveEventText?.(`⚡ تم تفعيل قدرة (${pw.name}) للجولة الحالية!`);
       };
     });
 
     if (powersStatusHint) {
       powersStatusHint.textContent = activePowerInRound
         ? `القدرة النشطة الآن: ${POWERS_CATALOG.find(p => p.id === activePowerInRound)?.name || ''}`
-        : 'اكسب عملات من الفوز في اللعب الأونلاين واشترِ قدراتك';
+        : 'القدرات اللي بتشتريها بتفضل معاك علطول وتقدر تفعلها في أي جولة';
     }
   }
 
@@ -6280,7 +6500,145 @@ switchPlayMode('lan');
   const letterEl = document.getElementById('letter');
   if (letterEl) {
     const obs = new MutationObserver(() => {
-      updateHardLetterUI();
+      
+  // === 8. قائمة الثلاث شرط (إعدادات كل حاجة) + الألقاب الدائمة ===
+  const openDrawerBtn = document.getElementById('open-settings-drawer-btn');
+  const closeDrawerBtn = document.getElementById('close-settings-drawer-btn');
+  const drawerBackdrop = document.getElementById('settings-drawer-backdrop');
+  const settingsDrawer = document.getElementById('settings-drawer');
+
+  function setDrawerOpen(open) {
+    settingsDrawer?.classList.toggle('open', open);
+    drawerBackdrop?.classList.toggle('open', open);
+  }
+  openDrawerBtn?.addEventListener('click', () => setDrawerOpen(true));
+  closeDrawerBtn?.addEventListener('click', () => setDrawerOpen(false));
+  drawerBackdrop?.addEventListener('click', () => setDrawerOpen(false));
+
+  document.getElementById('drawer-switch-lan')?.addEventListener('click', () => {
+    document.getElementById('tab-lan')?.click();
+    setDrawerOpen(false);
+  });
+  document.getElementById('drawer-switch-solo')?.addEventListener('click', () => {
+    document.getElementById('tab-solo')?.click();
+    setDrawerOpen(false);
+  });
+
+  const dBotCount = document.getElementById('drawer-bot-count');
+  const mainBotCount = document.getElementById('bot-count-select');
+  dBotCount?.addEventListener('change', () => {
+    if (mainBotCount) {
+      mainBotCount.value = dBotCount.value;
+      mainBotCount.dispatchEvent(new Event('change'));
+    }
+  });
+  mainBotCount?.addEventListener('change', () => {
+    if (dBotCount) dBotCount.value = mainBotCount.value;
+  });
+
+  const dBotDiff = document.getElementById('drawer-bot-diff');
+  const mainBotDiff = document.getElementById('bot-difficulty');
+  dBotDiff?.addEventListener('change', () => {
+    if (mainBotDiff) {
+      mainBotDiff.value = dBotDiff.value;
+      mainBotDiff.dispatchEvent(new Event('change'));
+    }
+  });
+  mainBotDiff?.addEventListener('change', () => {
+    if (dBotDiff) dBotDiff.value = mainBotDiff.value;
+  });
+
+  const dRoundsMode = document.getElementById('drawer-rounds-mode');
+  const mainRoundsMode = document.getElementById('rounds-mode-select');
+  dRoundsMode?.addEventListener('change', () => {
+    if (mainRoundsMode) {
+      mainRoundsMode.value = dRoundsMode.value;
+      mainRoundsMode.dispatchEvent(new Event('change'));
+    }
+  });
+  mainRoundsMode?.addEventListener('change', () => {
+    if (dRoundsMode) dRoundsMode.value = mainRoundsMode.value;
+  });
+
+  const dTimer = document.getElementById('drawer-round-timer');
+  const mainTimer = document.getElementById('round-timer-select');
+  dTimer?.addEventListener('change', () => {
+    if (mainTimer) {
+      mainTimer.value = dTimer.value;
+      mainTimer.dispatchEvent(new Event('change'));
+    }
+  });
+  mainTimer?.addEventListener('change', () => {
+    if (dTimer) dTimer.value = mainTimer.value;
+  });
+
+  // الألقاب الدائمة (تُحفظ وتبقى معاك علطول)
+  const DEFAULT_PERMANENT_TITLES = [
+    '🌟 مبتدئ الأتوبيس',
+    '⚡ سريع البديهة',
+    '🧠 موسوعة الحروف'
+  ];
+  let permanentTitles = new Set(JSON.parse(localStorage.getItem('atobis_permanent_titles') || 'null') || DEFAULT_PERMANENT_TITLES);
+  let equippedTitle = localStorage.getItem('atobis_equipped_title') || DEFAULT_PERMANENT_TITLES[0];
+
+  function savePermanentTitles() {
+    localStorage.setItem('atobis_permanent_titles', JSON.stringify([...permanentTitles]));
+    localStorage.setItem('atobis_equipped_title', equippedTitle);
+  }
+
+  function renderPermanentTitlesBar() {
+    const box = document.getElementById('permanent-titles-list');
+    if (!box) return;
+    box.innerHTML = '';
+    [...permanentTitles].forEach(titleText => {
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'perm-title-chip' + (equippedTitle === titleText ? ' equipped' : '');
+      chip.textContent = (equippedTitle === titleText ? '👑 ' : '') + titleText;
+      chip.onclick = () => {
+        equippedTitle = titleText;
+        savePermanentTitles();
+        renderPermanentTitlesBar();
+        window.playSoundEffect?.('click');
+        window.setLiveEventText?.(`👑 تم تجهيز لقبك الدائم: ${titleText}`);
+      };
+      box.appendChild(chip);
+    });
+  }
+
+  window.addPermanentTitles = function(newTitles) {
+    let added = false;
+    (newTitles || []).forEach(raw => {
+      const clean = String(raw || '').replace(/^[^ء-ي\w]+\s*/, '').trim();
+      const formatted = String(raw || '').trim();
+      if (!formatted) return;
+      // Normalize badge text so titles stay clean & permanent
+      const existing = [...permanentTitles].find(t => t.includes(clean) && clean.length > 2);
+      if (!existing) {
+        permanentTitles.add(formatted);
+        equippedTitle = formatted;
+        added = true;
+      }
+    });
+    if (added) {
+      savePermanentTitles();
+      renderPermanentTitlesBar();
+    }
+  };
+
+  const origRenderAwardBadges = window.renderAwardBadges;
+  window.renderAwardBadges = function(badgesList) {
+    if (Array.isArray(badgesList) && badgesList.length > 0) {
+      window.addPermanentTitles(badgesList);
+    }
+    if (typeof origRenderAwardBadges === 'function') {
+      origRenderAwardBadges(badgesList);
+    }
+  };
+
+  renderPermanentTitlesBar();
+
+  updateHardLetterUI();
       if (window.currentPlayMode === 'solo' && Number(roundTimerSelect?.value || 0) > 0) {
         startRoundTimer();
       }
